@@ -1,0 +1,83 @@
+[
+  {
+    "id": "com.tender.ai.date.tendera",
+    "slug": "heartly",
+    "title": "Heartly – Date. Chat. Connect.",
+    "description": "Dating app for chat, flirt, virtual dating, and meaningful connections.",
+    "category": "DATING",
+    "icon": "assets/catalog/df5f35bfe8f309678831.png",
+    "privacy": "https://sites.google.com/view/tendera-privacy-policy"
+  },
+  {
+    "id": "games.bigbug.calisthenics.calisthenics",
+    "slug": "calibar",
+    "title": "CaliBar: 10 Min Calisthenics",
+    "description": "10-minute calisthenics workouts for strength and fitness",
+    "category": "HEALTH_AND_FITNESS",
+    "icon": "assets/catalog/809d3eb61d40074dc17b.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.dreamrestaurant",
+    "slug": "dream-restaurant",
+    "title": "Dream Restaurant: Cook & Serve",
+    "description": "Build, cook, serve, and grow your dream restaurant in this fun game!",
+    "category": "GAME_SIMULATION",
+    "icon": "assets/catalog/d6e2f5ef9613fd092f7d.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.evermate",
+    "slug": "evermate",
+    "title": "Evermate: Your True Companion",
+    "description": "Your virtual companion for fun, play, care, and interaction!",
+    "category": "PERSONALIZATION",
+    "icon": "assets/catalog/502dab7294a51549efcf.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.flappydash.flappy_dash",
+    "slug": "flappy-dash",
+    "title": "Flappy Dash",
+    "description": "Classic flappy arcade action! Tap, fly, dodge & beat your high score.",
+    "category": "GAME_CASUAL",
+    "icon": "assets/catalog/6468aa4c03d8227e0839.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.marketing",
+    "slug": "marketing",
+    "title": "Marketing",
+    "description": "Learn marketing in 28 weeks: 220 short video lessons on one clear roadmap.",
+    "category": "EDUCATION",
+    "icon": "assets/catalog/36f2d385632e96ed3a35.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.tasty",
+    "slug": "tasty",
+    "title": "Tasty: Food Recipes",
+    "description": "Find easy recipes, cooking videos, ingredients, step-by-step guides & meal plans",
+    "category": "FOOD_AND_DRINK",
+    "icon": "assets/catalog/8236a3b2f0e0e5d58b63.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.twohearts",
+    "slug": "two-hearts",
+    "title": "Two Hearts: A Couple Games",
+    "description": "Daily questions, games and date ideas for two. Play offline on one phone.",
+    "category": "ENTERTAINMENT",
+    "icon": "assets/catalog/b19269f1dc5e3779df2f.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  },
+  {
+    "id": "games.bigbug.yoga.wellness",
+    "slug": "yoga-wellness",
+    "title": "Yoga Wellness",
+    "description": "Daily yoga, meditation & stretching exercises for fitness and relaxation",
+    "category": "HEALTH_AND_FITNESS",
+    "icon": "assets/catalog/b901dead27cf2be8be9e.png",
+    "privacy": "https://sites.google.com/view/bigbug-games-privacy"
+  }
+]
