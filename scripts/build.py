@@ -59,7 +59,8 @@ def render(file, title, description, content):
 <link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" href="{root}assets/icon.png">
 <link rel="apple-touch-icon" href="{root}assets/icon.png">
-<link rel="preload" href="{root}assets/font.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
 <script type="module" src="{root}assets/site.js"></script>
 </head><body>
@@ -144,24 +145,57 @@ render('ideas.html','Game idea generator','Create a game development challenge f
 <section id="challenge"></section>""")
 
 
-def template_cards(entries):
-    result = ''
-    for item in entries:
-        key, name = item['id'], e(item['name'])
-        result += f"""<article><h3>{name}</h3><small>{e(item['engine'])}</small><p>{e(item['description'])}</p>
-<a class="btn primary" href="assets/templates/{key}.zip" download>{icon('download')} Download template</a></article>"""
-    return '<div class="templates">'+result+'</div>'
+def kit(slug, href, image, name, rows, about, action, download=False):
+    """One card in the templates lineup: a themed cover with a project window inset."""
+    window = ''.join(f'<li><span>{e(k)}</span>{e(v)}</li>' for k, v in rows)
+    return f"""<li class="kit"><a href="{href}"{' download' if download else ''}>
+<div class="kithead"><img src="{image}" alt="" width="40" height="40" loading="lazy"><strong>{name}</strong><i></i></div>
+<div class="window"><div class="chrome"><b></b><b></b><b></b><small>bigbug / {slug}</small></div>
+<p>{about}</p><ul>{window}</ul><span class="go">{action} {icon('arrow')}</span></div></a></li>"""
 
 
-coming = f"""<section class="soon">
-<span>{icon('code')}</span><strong>COMING SOON</strong>
-<h2>Ready-made templates for your game</h2>
-<p>We’re working on it right now. Soon you’ll be able to download starter projects with core gameplay already in place, so you can skip the setup and start building your own game.</p>
-<div class="actions"><a class="btn primary" href="models.html">{icon('cube')} Browse free 3D models</a><a class="btn" href="mailto:{EMAIL}?subject=Game%20template%20request">{icon('mail')} Request a template</a></div>
+def lineup():
+    request = f'mailto:{EMAIL}?subject=Game%20template%20request'
+    if templates:
+        cards = [kit(t['id'], f"assets/templates/{t['id']}.zip", e(t.get('icon', 'assets/icon.png')), e(t['name']),
+                     [('Engine', t['engine']), ('Format', 'Source project ZIP'), ('Status', 'Ready to download')],
+                     e(t['description']), 'Download template', True) for t in templates]
+    else:
+        ordered = sorted(items, key=lambda i: not i['category'].startswith('GAME_'))
+        cards = []
+        for item in ordered:
+            game = item['category'].startswith('GAME_')
+            genre = item['category'].removeprefix('GAME_').replace('_', ' ').title().replace(' And ', ' & ')
+            name = e(item['title'].split(':')[0].split(' – ')[0])
+            cards.append(kit(item['slug'], f"apps/{item['slug']}.html", e(item['icon']), name,
+                             [('Type', genre + (' game' if game else ' app')), ('Platform', 'Android'),
+                              ('Template', 'In the works')],
+                             e(item['description']), 'See the live ' + ('game' if game else 'app')))
+    title = 'Grab a template and start building.' if templates else 'Built from games and apps players already use.'
+    note = (f'{len(templates)} ready to download' if templates else
+            f'{len(items)} BigBug titles live on Google Play. Each one is on its way to becoming a template.')
+    return f"""<section class="lineup reveal" id="lineup">
+<div class="lineuphead"><div><h2>{title}</h2><p>{note}</p></div><a class="btn dark" href="{request}">Request a template</a></div>
+<ul class="kits">{''.join(cards)}</ul>
+<div class="arrows"><button class="prev" aria-label="Previous templates">{icon('arrow')}</button><button class="next" aria-label="Next templates">{icon('arrow')}</button></div>
 </section>"""
-render('templates.html','Game templates','Download ready-made game templates and start building your game faster.',f"""
-<div class="intro"><h1>Game templates</h1><p>Ready-made source code for common game types. Download a template, open it in your engine and make it your own.</p></div>
-{template_cards(templates) if templates else coming}""")
+
+
+steps = [('Pick a starting point', 'Choose a game type that is close to your idea. Every template is cut from a real BigBug project.'),
+         ('Open the project', 'Download the source, open it in your engine and press play. The core loop already works.'),
+         ('Make it your own', 'Swap the art, tune the rules and add your twist. Grab free 3D models to fill your world.')]
+render('templates.html','Game templates','Start your next game from a working BigBug project. Game templates based on real games and apps.',f"""
+<section class="tophero reveal">
+<span class="pill">{icon('code')} {'Game templates' if templates else 'Game templates · Coming soon'}</span>
+<h1>Start your game<br>from a working build.</h1>
+<p>Skip the empty project. Our templates come from games and apps we ship on Google Play, so you begin with gameplay that already runs.</p>
+<div class="actions"><a class="btn primary" href="#lineup">Explore the lineup</a><a class="btn" href="models.html">Free 3D models</a></div>
+</section>
+{lineup()}
+<section class="steps reveal"><h2>From download to your own game.</h2><ol>{''.join(f'<li><b>{i}</b><h3>{t}</h3><p>{d}</p></li>' for i,(t,d) in enumerate(steps,1))}</ol></section>
+<section class="ctaband reveal"><img src="assets/icon.png" alt="" width="88" height="88"><div><h2>Have a game idea that needs a head start?</h2>
+<p>Tell us the genre you want to build. We use requests to decide which template ships next.</p></div>
+<a class="btn yellow" href="mailto:{EMAIL}?subject=Game%20template%20request">Request a template</a></section>""")
 groups = {'games': [], 'apps': []}
 for item in items:
     group = 'games' if item['category'].startswith('GAME_') else 'apps'

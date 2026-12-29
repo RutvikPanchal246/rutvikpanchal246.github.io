@@ -77,7 +77,7 @@ With the server dependencies installed and Blender 4.5 Python bindings (bpy) ava
 
 ## Publish a game template
 
-The [Game templates](templates.html) page shows a coming-soon message while assets/templates/catalog.json is an empty list. To publish a template:
+The [Game templates](templates.html) page shows the BigBug games and apps from catalog.json as upcoming templates while assets/templates/catalog.json is an empty list. Once it has entries, the card row lists those templates with download links instead. Add an optional `"icon"` path to show a custom card icon. To publish a template:
 
 1. Put the project source in a ZIP at assets/templates/<id>.zip, e.g. assets/templates/endless-runner.zip. Use a lowercase ID with hyphens. Include a README and license, and leave out build output and editor caches.
 2. Add an entry to assets/templates/catalog.json:

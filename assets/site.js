@@ -6,6 +6,28 @@ if(location.pathname.endsWith('/')||location.pathname.endsWith('/index.html')){
 }
 if($('#studies')||$('#challenge'))import('./mechanics.js')
 
+const reveals=document.querySelectorAll('.reveal')
+if(reveals.length){
+  const seen=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}
+  }),{threshold:.12})
+  reveals.forEach(el=>seen.observe(el))
+}
+const kits=$('.kits')
+if(kits){
+  const prev=$('.arrows .prev'),next=$('.arrows .next')
+  const step=()=>kits.querySelector('.kit').offsetWidth+parseFloat(getComputedStyle(kits.querySelector('.kit')).marginRight)
+  function edges(){
+    prev.disabled=kits.scrollLeft<4
+    next.disabled=kits.scrollLeft+kits.clientWidth>=kits.scrollWidth-4
+  }
+  prev.onclick=()=>kits.scrollBy({left:-step()})
+  next.onclick=()=>kits.scrollBy({left:step()})
+  kits.addEventListener('scroll',edges,{passive:true})
+  addEventListener('resize',edges)
+  edges()
+}
+
 const dialog=$('#viewer')
 if(dialog){
   const catalog=read('models/catalog')
