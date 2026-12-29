@@ -90,32 +90,67 @@ const brief=await page.locator('article').innerText()
 await page.reload()
 await page.waitForSelector('article h2')
 assert.equal(brief,await page.locator('article').innerText())
-await go('trends')
-await page.waitForSelector('.tabs')
-for(const tab of await page.locator('.tabs button').all()){
- await tab.click()
- await page.selectOption('select','week')
- assert.ok(await page.locator('li').count()>=10)
-}
-// Exercise all dates without altering the live data.
+// Use a rolling fixture so a stale checked-in snapshot cannot break browser tests.
 await page.route('**/assets/trends.json',async route=>{
  const row=n=>['Game '+n,'https://example.org/'+n,'https://example.org/'+n+'.png']
  const history={}
- for(let i=0;i<7;i++)history[new Date(Date.now()-i*86400000).toISOString().slice(0,10)]={android:Array.from({length:10},(_,j)=>row(i+j))}
+ for(let i=0;i<7;i++){
+  const entries=Array.from({length:100},(_,j)=>row(i+j))
+  history[new Date(Date.now()-i*86400000).toISOString().slice(0,10)]={
+    android:entries,ios:entries,steam:entries,
+    web:entries.map((r,index)=>[...r,'',index+1]).filter(r=>r[4]!==74)
+  }
+ }
  await route.fulfill({json:history})
 })
 await go('trends')
 await page.waitForSelector('li')
-assert.equal(await page.locator('option').count(),8)
+const rank=()=>page.locator('li b').first().textContent()
+const nextPage=()=>page.click('[aria-label="Next page"]')
+const date='[aria-label="Chart date"]'
+assert.equal(await page.locator(date+' option').count(),8)
 assert.match(await page.locator('li').first().innerText(),/New/)
-await page.selectOption('select','week')
-assert.equal(await page.locator('li').count(),16)
-assert.match(await page.locator('li').first().innerText(),/49 pts/)
+for(const tab of await page.locator('.tabs button').all()){
+ await tab.click()
+ assert.equal(await rank(),'1')
+ assert.equal(await page.locator('li').count(),10)
+ await nextPage()
+ assert.equal(await rank(),'11')
+}
+await page.selectOption('[aria-label="Games per page"]','20')
+assert.equal(await page.locator('li').count(),20)
+for(let i=0;i<4;i++)await nextPage()
+assert.equal(await rank(),'82')
+assert.equal(await page.locator('li b').last().textContent(),'100')
+assert.equal(await page.locator('[aria-label="Next page"]').isDisabled(),true)
+await page.click('[aria-label="Previous page"]')
+assert.equal(await rank(),'61')
+await page.click('[data-tab=android]')
+await nextPage()
+await page.selectOption(date,'week')
+assert.equal(await rank(),'1')
+assert.match(await page.locator('li').first().innerText(),/679 pts/)
 const csv=page.waitForEvent('download')
 await page.click('.export')
-assert.equal(fs.readFileSync(await (await csv).path(),'utf8').split('\n').length,71)
+assert.equal(fs.readFileSync(await (await csv).path(),'utf8').split('\n').length,701)
 await page.unroute('**/assets/trends.json')
-for(const width of [320,390,768,1024,1150]){
+await page.setViewportSize({width:390,height:820})
+await go('index')
+await page.click('.menu')
+await page.waitForSelector('nav.open')
+await page.keyboard.press('Escape')
+assert.equal(await page.locator('nav').isVisible(),false)
+await page.click('.menu')
+await page.click('nav a[href="templates.html"]')
+await page.waitForURL('**/templates.html')
+if(await page.locator('[data-preview]').count()){
+ await page.click('.next')
+ await page.waitForFunction(()=>document.querySelector('.kits').scrollLeft>760)
+ await page.click('.drift')
+ await page.waitForSelector('#drift[open]')
+ await page.click('#drift form button')
+}
+for(const width of [320,390,768,851,1024,1150]){
  await page.setViewportSize({width,height:900})
  for(const name of ['index','mechanics','ideas','models','templates','trends','studio','connect','apps/heartly']){
   await go(name)

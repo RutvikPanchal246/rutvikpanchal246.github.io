@@ -22,10 +22,9 @@ class Links(HTMLParser):
 
 
 paths = [Path(name + '.html') for name in ['index', 'privacy', 'terms', 'studio', 'models', 'trends', 'mechanics', 'ideas', 'templates', 'connect']]
-home = paths[3].read_text()
+
 for item in json.loads(Path('catalog.json').read_text()):
     path = Path('apps') / (item['slug'] + '.html')
-    assert f'href="{path}"' in home
     assert f'details?id={item["id"]}"' in path.read_text()
     paths.append(path)
 for path in paths:

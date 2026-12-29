@@ -2,30 +2,70 @@ const $=s=>document.querySelector(s)
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const read=path=>fetch('assets/'+path+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
 if(location.pathname.endsWith('/')||location.pathname.endsWith('/index.html')){
-  if(['#apps','#games','#contact','#about'].includes(location.hash))location.replace('studio.html'+location.hash)
+  if(['#contact','#about'].includes(location.hash))location.replace('studio.html'+location.hash)
 }
 if($('#studies')||$('#challenge'))import('./mechanics.js')
 
-const reveals=document.querySelectorAll('.reveal')
-if(reveals.length){
-  const seen=new IntersectionObserver(entries=>entries.forEach(e=>{
-    if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}
-  }),{threshold:.12})
-  reveals.forEach(el=>seen.observe(el))
+const menu=$('.menu'),nav=$('#navigation')
+function setMenu(open){
+  menu.setAttribute('aria-expanded',String(open))
+  nav.classList.toggle('open',open)
 }
+menu.onclick=()=>{
+  const open=!nav.classList.contains('open')
+  setMenu(open)
+  if(open)nav.querySelector('.mobile-home').focus({preventScroll:true})
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&nav.classList.contains('open')){
+    setMenu(false)
+    menu.focus()
+  }
+})
+document.addEventListener('click',event=>{
+  if(!menu.contains(event.target))setMenu(false)
+})
+document.addEventListener('focusin',event=>{
+  if(!event.target.closest('header'))setMenu(false)
+})
+matchMedia('(max-width:1000px)').addEventListener('change',()=>setMenu(false))
+
 const kits=$('.kits')
 if(kits){
-  const prev=$('.arrows .prev'),next=$('.arrows .next')
-  const step=()=>kits.querySelector('.kit').offsetWidth+parseFloat(getComputedStyle(kits.querySelector('.kit')).marginRight)
+  const prev=$('.prev'),next=$('.next')
+  const step=()=>kits.querySelector('li').offsetWidth+parseFloat(getComputedStyle(kits).columnGap)
+  const slides=[...kits.querySelectorAll('li')]
+  let active
+  function centerCard(){
+    const index=Math.round(kits.scrollLeft/step())
+    if(active===slides[index])return
+    active?.classList.remove('centered')
+    active=slides[index]
+    active?.classList.add('centered')
+  }
   function edges(){
+    if(kits.classList.contains('fan')&&matchMedia('(max-width:850px)').matches)centerCard()
     prev.disabled=kits.scrollLeft<4
     next.disabled=kits.scrollLeft+kits.clientWidth>=kits.scrollWidth-4
+    prev.hidden=next.hidden=kits.scrollWidth<=kits.clientWidth+4
   }
   prev.onclick=()=>kits.scrollBy({left:-step()})
   next.onclick=()=>kits.scrollBy({left:step()})
   kits.addEventListener('scroll',edges,{passive:true})
   addEventListener('resize',edges)
+  if(kits.classList.contains('fan')&&matchMedia('(max-width:850px)').matches){
+    kits.scrollTo({left:(kits.scrollWidth-kits.clientWidth)/2,behavior:'instant'})
+  }
   edges()
+  for(const button of kits.querySelectorAll('[data-preview]')){
+    const preview=document.getElementById(button.dataset.preview)
+    button.onclick=()=>preview.showModal()
+    preview.onclick=event=>{
+      if(event.target!==preview)return
+      const {left,right,top,bottom}=preview.getBoundingClientRect()
+      if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)preview.close()
+    }
+  }
 }
 
 const dialog=$('#viewer')
@@ -116,14 +156,15 @@ function charts(data){
   const platforms={android:['Android','US · Google Play free games'],ios:['iOS','US · App Store free games'],steam:['Steam','Global · Most played'],web:['Web','itch.io · Popular browser games']}
   const days=Object.keys(data).sort().reverse().filter(day=>Date.parse(day)<=Date.now() && Date.now()-Date.parse(day)<7*86400000)
   const full=chart.classList.contains('full')
-  let platform='android',selected=''
+  let platform='android',selected='',page=0,pageSize=10
+  const rankAt=(rows,i)=>rows[i][4]??(i+1)
   if(!days.length){chart.textContent='No snapshots collected in the last seven days.';return}
   chart.innerHTML='<div class="filters"><div class="tabs">'+Object.entries(platforms).map(([id,[label]])=>'<button data-tab="'+id+'">'+label+'</button>').join('')+'</div><select aria-label="Chart date"></select></div><div class="results" aria-live="polite"></div>'
   const select=chart.querySelector('select')
   const date=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
-  function update(){
+  function update(scroll=false){
     const available=days.filter(d=>data[d][platform])
-    const results=$('.results')
+    const results=chart.querySelector('.results')
     chart.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===platform))
     select.innerHTML=available.map(d=>'<option value="'+d+'">'+date(d)+' UTC</option>').join('')+'<option value="week">Last 7 days</option>'
     if(!available.length){results.textContent='No recent snapshots for this platform.';return}
@@ -133,39 +174,69 @@ function charts(data){
     const totals=new Map()
     for(const d of week?available:[day]){
       data[d][platform].forEach((row,i)=>{
-        const id=row[1], entry=totals.get(id)||{row,points:0,best:10,count:0,latest:d}
-        entry.points+=10-i;entry.count++;entry.best=Math.min(entry.best,i+1)
+        const id=row[1], entry=totals.get(id)||{row,points:0,best:100,count:0,latest:d}
+        const rank=rankAt(data[d][platform],i)
+        entry.points+=101-rank
+        entry.count++
+        entry.best=Math.min(entry.best,rank)
         totals.set(id,entry)
       })
     }
-    const ranked=[...totals.values()].sort((a,b)=>b.points-a.points||a.best-b.best||b.latest.localeCompare(a.latest))
-    const note=week?available.length+' of 7 days collected · '+ranked.length+' unique titles':past?'Change since '+date(new Date(Date.parse(day)-86400000)):'No prior-day comparison'
+    const ranked=[...totals.values()].sort((a,b)=>b.points-a.points||a.best-b.best||b.latest.localeCompare(a.latest)).slice(0,100)
+    const start=page*pageSize
+    const note=week?available.length+' of 7 days collected · '+totals.size+' unique titles':past?'Change since '+date(new Date(Date.parse(day)-86400000)):'No prior-day comparison'
     const history=url=>{
       if(!full)return ''
       const labels=[],bars=[]
       for(let i=6;i>=0;i--){
         const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10)
         const ranks=data[d]?.[platform]
-        const rank=ranks?ranks.findIndex(r=>r[1]===url)+1:0
-        labels.push(date(d)+': '+(!ranks?'no data':rank?'#'+rank:'outside top 10'))
-        bars.push('<i style="height:'+(rank?4+(11-rank)*2.7:3)+'px" class="'+(rank?'ranked':'')+'"></i>')
+        const index=ranks?.findIndex(r=>r[1]===url)
+        const rank=index>=0?rankAt(ranks,index):0
+        labels.push(date(d)+': '+(!ranks?'no data':rank?'#'+rank:'absent'))
+        bars.push('<i style="height:'+(rank?4+(101-rank)*.27:3)+'px" class="'+(rank?'ranked':'')+'"></i>')
       }
       return '<span class="history" aria-label="'+labels.join(', ')+'" title="'+labels.join(', ')+'">'+bars.join('')+'</span>'
     }
-    results.innerHTML='<p>'+platforms[platform][1]+' · '+note+(full?'<small>Seven-day rank history runs left to right. Taller bars indicate higher ranks. Hover for daily positions.</small>':'')+'</p><ol>'+ranked.slice(0,full?ranked.length:5).map(({row:[name,url,img,detail],points,count,best},i)=>{
-      const old=past?.findIndex(r=>r[1]===url),diff=old-i
+    results.innerHTML='<p>'+platforms[platform][1]+' · '+note+(full?'<small>Seven-day history runs left to right. Taller bars indicate higher ranks.</small>':'')+'</p><ol>'+ranked.slice(start,start+(full?pageSize:5)).map(({row:[name,url,img,detail],points,count,best},i)=>{
+      const rank=week?start+i+1:rankAt(data[day][platform],start+i)
+      const old=past?.findIndex(r=>r[1]===url),diff=old>=0?rankAt(past,old)-rank:0
       const delta=!past?'':old<0?'New':diff>0?'↑ '+diff:diff<0?'↓ '+(-diff):'–'
       if(![url,img].every(v=>v.startsWith('https://')))return ''
-      return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><b>'+(i+1)+'</b><img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+escape(img)+'"><strong>'+escape(name)+'<small>'+escape(week?count+(count===1?' day':' days')+' · Best #'+best:detail||platforms[platform][0])+'</small></strong>'+history(url)+'<span>'+(week?points+' pts':delta)+'</span>↗</a></li>'
+      return '<li><a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><b>' +rank+'</b><img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+escape(img)+'"><strong>'+escape(name)+'<small>'+escape(week?count+(count===1?' day':' days')+' · Best #'+best:detail||platforms[platform][0])+'</small></strong>'+history(url)+'<span>'+(week?points+' pts':delta)+'</span>↗</a></li>'
     }).join('')+'</ol>'
     if(full){
+      const pager=document.createElement('div')
+      pager.className='pager'
+      const pages=Math.ceil(ranked.length/pageSize)
+      pager.innerHTML=`<label>Rows <select aria-label="Games per page"><option>10</option><option>20</option></select></label>
+        <span>${start+1}–${Math.min(start+pageSize,ranked.length)} of ${ranked.length}</span>
+        <button aria-label="Previous page" ${page===0?'disabled':''}>←</button>
+        <span>Page ${page+1} of ${pages}</span>
+        <button aria-label="Next page" ${page+1>=pages?'disabled':''}>→</button>`
+      const size=pager.querySelector('select')
+      size.value=pageSize
+      size.onchange=()=>{
+        pageSize=Number(size.value)
+        page=Math.floor(start/pageSize)
+        update(true)
+      }
+      const [prev,next]=pager.querySelectorAll('button')
+      prev.onclick=()=>{page--;update(true)}
+      next.onclick=()=>{page++;update(true)}
+      results.append(pager)
+      if(scroll){
+        results.tabIndex=-1
+        results.focus({preventScroll:true})
+        chart.scrollIntoView({block:'start'})
+      }
       const button=document.createElement('button')
       button.className='btn export'
       button.textContent='Download chart CSV'
       button.onclick=()=>{
         const rows=[['Date (UTC)','Platform','Rank','Title','Listing URL']]
         for(const d of week?available:[day]){
-          data[d][platform].forEach(([name,url],i)=>rows.push([d,platform,i+1,name,url]))
+          data[d][platform].forEach(([name,url],i)=>rows.push([d,platform,rankAt(data[d][platform],i),name,url]))
         }
         function field(value){
           const text=String(value).replaceAll('"','""')
@@ -183,7 +254,7 @@ function charts(data){
     }
     results.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src='assets/icon.png'})
   }
-  chart.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{platform=b.dataset.tab;update()})
-  select.onchange=()=>{selected=select.value;update()}
+  chart.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{platform=b.dataset.tab;page=0;update()})
+  select.onchange=()=>{selected=select.value;page=0;update()}
   update()
 }

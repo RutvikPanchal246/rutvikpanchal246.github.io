@@ -3,7 +3,8 @@ import json
 from html import escape as e
 from pathlib import Path
 from urllib.parse import urlparse
-from sync import DEV, CATALOG
+from sync import CATALOG
+from covers import cover
 from connectors import build as package_connectors
 
 package_connectors()
@@ -24,7 +25,7 @@ social = '<div><strong>Follow us</strong>' + ''.join(links) + '</div>' if links 
 play = """<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true">
 <path fill="#40bcff" d="M1 1L13 13 1 25Z"/><path fill="#ffca28" d="M13 13L17 9 24 13 17 17Z"/>
 <path fill="#00dc87" d="M1 1L17 9 13 13Z"/><path fill="#ff4059" d="M1 25L17 17 13 13Z"/></svg>"""
-nav = [('index','Home'), ('trends','Market trends'), ('models','3D models'), ('mechanics','Game mechanics'), ('ideas','Idea generator'), ('templates','Game templates'), ('studio','Our apps')]
+nav = [('templates','Game templates'), ('models','3D models'), ('trends','Market trends'), ('mechanics','Mechanics'), ('ideas','Idea generator')]
 pages = []
 models = json.loads(Path('assets/models/catalog.json').read_text())
 templates = json.loads(Path('assets/templates/catalog.json').read_text())
@@ -43,8 +44,8 @@ def icon(key):
 
 def render(file, title, description, content):
     root = '../' if '/' in file else ''
-    menu = ''.join(f'<a href="{root}{key}.html" class="{ "active" if file==key+".html" or (root and key=="studio") else ""}">{name}</a>' for key,name in nav)
-    logo = f'<a class="brand" href="{root}index.html"><img width="195" height="128" src="{root}assets/logo.webp" alt="BigBug Games"></a>'
+    menu = ''.join(f'<a href="{root}{key}.html" class="{ "active" if file==key+".html" else ""}">{name}</a>' for key,name in nav)
+    logo = f'<a class="brand" href="{root}index.html"><img width="40" height="40" src="{root}assets/icon.png" alt="">BigBug Games</a>'
     url = BASE + (file if file != 'index.html' else '')
     pages.append(url)
     Path(file).write_text(f"""<!doctype html>
@@ -64,7 +65,7 @@ def render(file, title, description, content):
 <link rel="stylesheet" href="{root}assets/style.css">
 <script type="module" src="{root}assets/site.js"></script>
 </head><body>
-<header class="wrap bar">{logo}<nav>{menu}</nav><a class="btn contact" href="{root}connect.html">{icon('cube')} Connect AI</a></header>
+<header class="wrap bar">{logo}<nav id="navigation" aria-label="Main"><a class="mobile-home" href="{root}index.html">Home</a>{menu}</nav><a class="btn contact" href="{root}connect.html">{icon('cube')} Connect AI</a><button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button></header>
 <main class="wrap">{content}</main>
 <footer><div class="wrap foot">
 <div>{logo}<small>© BigBug Games</small></div>
@@ -81,7 +82,7 @@ def cards(entries):
     for item in entries:
         key = item['id']
         name = e(item['name'])
-        badge = '4 clips' if item.get('animations') else 'Free'
+        badge = f"{len(item['animations'])} clips" if item.get('animations') else 'Free'
         result += f"""<article class="prop {key}">
 <button data-model="{key}" aria-label="Preview {name} in 3D"><span class="art"><img loading="lazy" src="assets/models/{key}.webp" alt=""><b>{badge}</b>{icon('cube')}</span>
 <strong>{name}</strong><small>{e(item['category'])} · {item['triangles']:,} tris</small></button>
@@ -115,27 +116,76 @@ pack = """<section class="wild" id="animals">
 <a class="btn" href="models.html?category=Animals#library">Preview animals →</a>
 <small>GLB + Blender 4.5 sources · 1,402–2,058 triangles per animal</small></div>
 <div class="wildart" aria-hidden="true"><img src="assets/models/deer.webp" alt=""><img src="assets/models/fox.webp" alt=""><img src="assets/models/rabbit.webp" alt=""></div></section>"""
-render('index.html','Game development resources','Discover game charts, free 3D models and interactive game mechanics.',f"""
-<section class="hero">
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="copy"><h1>Track trends.<br><em>Build worlds.</em></h1>
-<p>Explore game charts, study how games work and download free 3D models for your next project.</p>
-<div class="actions"><a class="btn primary" href="trends.html">{icon('trend')} Market trends</a><a class="btn" href="models.html">{icon('cube')} Browse models</a></div></div>
-<button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite" fetchpriority="high"><span>{icon('cube')} View in 3D</span></button>
+concepts = [
+    ('sky','Sky Dash','Arcade','Fly between snowy peaks and follow a trail of coins. Spend one boost to clear a gap, then collect a coin to recharge.',504230),
+    ('keep','Crystal Keep','Dungeon crawler','Steal the crystal before the gates close. Link two doors to turn a dead end into an escape route.',400),
+    ('forest','Forest Quest','Platformer','Guide a fox across a woodland trail. Dash between platforms and land on moss to recover your next jump.',504230),
+    ('drift','Sunset Drift','Racing','Drift through a coastal city at sunset. Slow time when you release the throttle to line up the next turn.',322500),
+    ('space','Star Patrol','Space shooter','Pilot a ship through an asteroid belt. Your cannons fire at the closest target, so steer to choose what to hit.',1794680)
+]
+
+
+def lineup(home=False):
+    cards, previews = [], []
+    if templates:
+        for t in templates:
+            name = e(t['name'])
+            cards.append(f"""<li><a class="kit ready" download href="assets/templates/{e(t['id'])}.zip">
+                <small>{e(t['engine'])}</small><strong>{name}</strong>
+                <img src="{e(t.get('icon','assets/icon.png'))}" alt=""><span>{e(t['description'])}</span>
+                <b>Download ZIP ↓</b></a></li>""")
+    else:
+        for key,name,genre,description,game in concepts:
+            cards.append(f"""<li><button class="kit {key}" data-preview="{key}" aria-haspopup="dialog">
+                <small>{genre}</small><strong>{name}</strong>{icon('arrow')}{cover(key)}</button></li>""")
+            previews.append(f"""<dialog id="{key}" class="brief" aria-labelledby="{key}-title">
+                <form method="dialog"><button aria-label="Close preview">×</button></form>
+                <small>{genre} · Template concept</small><h2 id="{key}-title">{name}</h2>
+                <p>{description}</p><a class="btn primary" href="mechanics.html?study={game}">Try the mechanic →</a>
+                <a class="btn" href="mailto:{EMAIL}?subject={name.replace(' ','%20')}%20template">Request template</a>
+                <small>Source files are not yet available.</small></dialog>""")
+    caption = 'Game templates' if templates else 'Game template previews'
+    label = f'<a href="templates.html">{caption} {icon("arrow")}</a>' if home else caption
+    return f"""<section id="lineup" aria-label="Game templates">
+        <ul class="kits{' fan' if not templates else ''}">{''.join(cards)}</ul>
+        <div class="deckbar"><button class="prev" aria-label="Previous templates">{icon('arrow')}</button>
+        {label}<button class="next" aria-label="Next templates">{icon('arrow')}</button></div>
+        {''.join(previews)}</section>"""
+
+
+render('index.html','Game development resources','Discover game templates, market trends, 3D models and interactive game mechanics.',f"""
+<section class="mast">
+<h1>Everything to build<br>your <em>next game.<svg viewBox="0 0 400 21" aria-hidden="true"><path fill="#ffbf32" d="M3 15Q176 -12 396 12Q400 14 395 17Q189 6 4 21Z"/></svg></em></h1>
+<p>Explore game trends, test mechanics, and find free 3D assets for your next prototype.</p>
+<div class="actions"><a class="btn primary" href="models.html">Browse 3D models {icon('arrow')}</a><a class="btn" href="ideas.html">Generate an idea</a></div>
 </section>
-{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}{pack}{connect}
-{preview}{mechanics}{viewer}""")
+{lineup(True)}
+<section class="feature"><div><small>3D model library</small><h2>Build a world, one prop at a time.</h2>
+<p>Rotate a campsite, inspect its meshes, then download the pieces for your own scene.</p>
+<a class="btn primary" href="models.html">Explore all models {icon('arrow')}</a></div>
+<button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite"><span>{icon('cube')} View in 3D</span></button></section>
+{cards(models[:4])}{connect}
+{mechanics}{preview}{viewer}""")
+
+render('templates.html','Game templates','Explore starter projects and game template concepts.',f"""
+<section class="mast"><h1>Game <em>templates.</em></h1>
+<p>{'Choose a project and download its source files to start building.' if templates else 'Pick a concept to explore its core mechanic. Request the project you’d like us to release first.'}</p></section>
+{lineup()}
+<section class="feature request"><div><small>Template requests</small><h2>What would you like to build?</h2>
+<p>Tell us your preferred engine, genre, and the mechanic you want to prototype.</p>
+<a class="btn primary" href="mailto:{EMAIL}?subject=Game%20template%20request">Request a template {icon('arrow')}</a></div>
+<img src="assets/models/chest.webp" alt=""></section>""")
 render('models.html','Free 3D models','Download animated animals with editable Blender files and static game props.',f"""
 <div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom, play its animations and download it. The woodland collection is free for personal and commercial projects.</p></div>
 {pack}<div class="filters" id="library"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
 {cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
 <details><summary>How to edit animal animations in Blender</summary><p>Extract the ZIP and open an animal’s .blend file in Blender 4.5 LTS or newer. Select its rig and switch to Pose Mode. In the Dope Sheet, choose Action Editor and select Idle, Walk, Run or Forage. Rotate a named bone and insert rotation keys. Save a copy, then export a GLB with Animations enabled and the animation mode set to Actions.</p><p>The four loops run in place at 24 fps. Drive travel in your game. Each animal uses one mesh, one material and vertex colors. Use a shader that reads vertex colors. No texture images or collision shapes are included.</p><a href="assets/models/ANIMALS.txt">Read the rig and timing guide</a></details>
 {connect}<details><summary>Importing static props into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The static props use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
-{preview}{viewer}""")
+{viewer}""")
 render('trends.html','Game market trends','Seven days of mobile, Steam and browser game rankings.',"""
-<div class="intro"><h1>Game market trends</h1><p>Follow the top 10 on each platform. Compare daily ranks and spot new entries across the last seven days.</p></div>
+<div class="intro"><h1>Game market trends</h1><p>Explore up to 100 games per platform. Compare daily ranks and spot new entries across the last seven days.</p></div>
 <div id="chart" class="full"></div>
-<details><summary>Sources and research notes</summary><p>We sample US free games from <a href="https://www.appbrain.com/stats/google-play-rankings/top_free/game/us">Google Play via AppBrain</a> and the <a href="https://apps.apple.com/us/charts/iphone/games/6014">App Store</a>, global most-played titles from <a href="https://store.steampowered.com/charts/mostplayed">Steam</a> (including software), and popular browser games on <a href="https://itch.io/games/platform-web">itch.io</a>. Dates reflect collection in UTC. Each source updates independently. Missing snapshots are excluded.</p><p>Movement compares consecutive days. New means outside the previous top 10. Weekly order uses 10 points for first place down to 1 for tenth per snapshot, breaking ties by best rank and then latest appearance. These scores measure chart presence, not downloads or revenue.</p></details>""")
+<details><summary>Sources and research notes</summary><p>We sample US free games from <a href="https://www.appbrain.com/stats/google-play-rankings/top_free/game/us">Google Play via AppBrain</a> and the <a href="https://apps.apple.com/us/charts/iphone/games/6014">App Store</a>, global most-played titles from <a href="https://store.steampowered.com/charts/mostplayed">Steam</a> (including software), and popular browser games on <a href="https://itch.io/games/platform-web">itch.io</a>. Dates reflect collection in UTC. Each source updates independently. Missing snapshots are excluded.</p><p>Movement compares consecutive days. New means absent from the previous snapshot. A source may omit ranks. Weekly scores award 100 points for first place down to 1 for rank 100 each day. The top 100 are shown, with ties decided by best rank and then latest appearance. These scores measure chart presence, not downloads or revenue.</p></details>""")
 render('mechanics.html','Game mechanics and analysis','Interactive studies of game design decisions.',"""
 <div class="intro"><h1>Game mechanics</h1><p>Try a mechanic, see the result and take a design idea into your own prototype. These original diagrams simplify each game's rules.</p></div>
 <a class="btn primary" href="ideas.html">Generate a game idea →</a><div id="studies" class="full"></div>""")
@@ -145,96 +195,29 @@ render('ideas.html','Game idea generator','Create a game development challenge f
 <section id="challenge"></section>""")
 
 
-def kit(slug, href, image, name, rows, about, action, download=False):
-    """One card in the templates lineup: a themed cover with a project window inset."""
-    window = ''.join(f'<li><span>{e(k)}</span>{e(v)}</li>' for k, v in rows)
-    return f"""<li class="kit"><a href="{href}"{' download' if download else ''}>
-<div class="kithead"><img src="{image}" alt="" width="40" height="40" loading="lazy"><strong>{name}</strong><i></i></div>
-<div class="window"><div class="chrome"><b></b><b></b><b></b><small>bigbug / {slug}</small></div>
-<p>{about}</p><ul>{window}</ul><span class="go">{action} {icon('arrow')}</span></div></a></li>"""
-
-
-def lineup():
-    request = f'mailto:{EMAIL}?subject=Game%20template%20request'
-    if templates:
-        cards = [kit(t['id'], f"assets/templates/{t['id']}.zip", e(t.get('icon', 'assets/icon.png')), e(t['name']),
-                     [('Engine', t['engine']), ('Format', 'Source project ZIP'), ('Status', 'Ready to download')],
-                     e(t['description']), 'Download template', True) for t in templates]
-    else:
-        ordered = sorted(items, key=lambda i: not i['category'].startswith('GAME_'))
-        cards = []
-        for item in ordered:
-            game = item['category'].startswith('GAME_')
-            genre = item['category'].removeprefix('GAME_').replace('_', ' ').title().replace(' And ', ' & ')
-            name = e(item['title'].split(':')[0].split(' – ')[0])
-            cards.append(kit(item['slug'], f"apps/{item['slug']}.html", e(item['icon']), name,
-                             [('Type', genre + (' game' if game else ' app')), ('Platform', 'Android'),
-                              ('Template', 'In the works')],
-                             e(item['description']), 'See the live ' + ('game' if game else 'app')))
-    title = 'Grab a template and start building.' if templates else 'Built from games and apps players already use.'
-    note = (f'{len(templates)} ready to download' if templates else
-            f'{len(items)} BigBug titles live on Google Play. Each one is on its way to becoming a template.')
-    return f"""<section class="lineup reveal" id="lineup">
-<div class="lineuphead"><div><h2>{title}</h2><p>{note}</p></div><a class="btn dark" href="{request}">Request a template</a></div>
-<ul class="kits">{''.join(cards)}</ul>
-<div class="arrows"><button class="prev" aria-label="Previous templates">{icon('arrow')}</button><button class="next" aria-label="Next templates">{icon('arrow')}</button></div>
-</section>"""
-
-
-steps = [('Pick a starting point', 'Choose a game type that is close to your idea. Every template is cut from a real BigBug project.'),
-         ('Open the project', 'Download the source, open it in your engine and press play. The core loop already works.'),
-         ('Make it your own', 'Swap the art, tune the rules and add your twist. Grab free 3D models to fill your world.')]
-render('templates.html','Game templates','Start your next game from a working BigBug project. Game templates based on real games and apps.',f"""
-<section class="tophero reveal">
-<span class="pill">{icon('code')} {'Game templates' if templates else 'Game templates · Coming soon'}</span>
-<h1>Start your game<br>from a working build.</h1>
-<p>Skip the empty project. Our templates come from games and apps we ship on Google Play, so you begin with gameplay that already runs.</p>
-<div class="actions"><a class="btn primary" href="#lineup">Explore the lineup</a><a class="btn" href="models.html">Free 3D models</a></div>
-</section>
-{lineup()}
-<section class="steps reveal"><h2>From download to your own game.</h2><ol>{''.join(f'<li><b>{i}</b><h3>{t}</h3><p>{d}</p></li>' for i,(t,d) in enumerate(steps,1))}</ol></section>
-<section class="ctaband reveal"><img src="assets/icon.png" alt="" width="88" height="88"><div><h2>Have a game idea that needs a head start?</h2>
-<p>Tell us the genre you want to build. We use requests to decide which template ships next.</p></div>
-<a class="btn yellow" href="mailto:{EMAIL}?subject=Game%20template%20request">Request a template</a></section>""")
-groups = {'games': [], 'apps': []}
 for item in items:
-    group = 'games' if item['category'].startswith('GAME_') else 'apps'
     category = item['category'].removeprefix('GAME_').replace('_', ' ').title()
     category = e(category.replace(' And ', ' & '))
     title, desc = e(item['title']), e(item['description'])
-    short = title.split(':')[0].split(' – ')[0]
     file = f"apps/{item['slug']}.html"
     store = 'https://play.google.com/store/apps/details?id=' + item['id']
     policy = item['privacy'] or PRIVACY
     if policy.rstrip('/') == PRIVACY.removesuffix('/home'):
         policy = PRIVACY
     image = e(item['icon'])
-    groups[group].append(f"""
-<article><a href="{file}">
-<img src="{image}" alt="" width="112" height="112">
-<div><small>{category}</small><h3>{short}</h3><p>{desc}</p></div>
-<span aria-hidden="true">→</span></a></article>""")
     render(file, item['title'], item['description'], f"""
 <div class="detail">
-<a class="back" href="../studio.html#{group}">← All {group}</a>
+<a class="back" href="../index.html">← BigBug Games</a>
 <img src="../{image}" width="156" height="156" alt="">
 <small>{category}</small><h1>{title}</h1><p>{desc}</p>
 <a class="store" href="{store}">{play} Get it on Google Play ↗</a>
 <div><a href="{e(policy)}">App privacy policy ↗</a> · <a href="../studio.html#contact">Support</a></div>
 </div>""")
 
-sections = ''.join(f"""
-<section id="{group}"><h2>Our {group}<span>{len(cards)}</span></h2>
-<div class="grid {group}">{''.join(cards)}</div></section>""" for group, cards in groups.items())
-render('studio.html', 'Android games and apps', 'Browse Android games and apps by BigBug Games, meet the studio and get support.', f"""
-<div class="intro"><h1>Our games &amp; apps</h1><a href="{e(DEV)}">Visit Google Play ↗</a></div>
-{sections}
-<div class="info">
-<section id="about"><h2>About us</h2>
-<p>BigBug Games is an independent studio making games and apps for Android. We build quick arcade challenges and restaurant simulations alongside tools for cooking, learning and staying active.</p>
-<a href="{e(DEV)}">Visit our Google Play page ↗</a></section>
-<section id="contact"><h2>Contact us</h2>
-<p>Have a question, a bug report or an idea? Email our team. For support, include the app name, your Android version and what happened.</p>
+render('studio.html', 'About the studio', 'Meet BigBug Games and get support.', f"""
+<div class="intro" id="about"><h1>About BigBug Games</h1><p>We’re an independent game studio sharing the tools, models, and design experiments behind our prototypes.</p></div>
+<div class="info"><section id="contact"><h2>Contact us</h2>
+<p>For app support, include the app name, Android version, and what happened.</p>
 <a href="mailto:{EMAIL}">{EMAIL}</a></section></div>""")
 
 # Keep local bookmarks working while the official policies live on Google Sites.

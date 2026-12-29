@@ -1,6 +1,6 @@
 # BigBug Games
 
-Static GitHub Pages site for developers. The homepage links to market trends, a free model library, interactive game mechanics, a challenge generator and the original Android catalog. The generated pages and local viewer bundle are checked in.
+Static GitHub Pages site for developers. The homepage links to market trends, a free model library, interactive game mechanics, a challenge generator and game templates. The generated pages and local viewer bundle are checked in.
 
 ## Preview and publish
 
@@ -18,14 +18,14 @@ Choose GitHub Actions under Settings → Pages → Build and deployment. Push to
 
 ## Chart data
 
-Run `python3 -B scripts/trends.py` with curl available to refresh assets/trends.json. Each date holds up to ten titles per source. Each row contains title, store URL, thumbnail URL and optional detail. Images load from the source when viewed.
+Run `python3 -B scripts/trends.py` with curl available to refresh assets/trends.json. Each date holds up to 100 titles per source. Each row contains title, store URL, thumbnail URL and optional detail and source rank. When the rank is omitted, the position in the list gives the rank. Images load from the source when viewed.
 
 - Android uses [AppBrain's US Google Play free game chart](https://www.appbrain.com/stats/google-play-rankings/top_free/game/us).
-- iOS uses [Apple's US free games feed](https://itunes.apple.com/us/rss/topfreeapplications/limit=25/genre=6014/json).
-- Steam uses [most played](https://store.steampowered.com/charts/mostplayed) and store metadata. This can include software.
+- iOS uses [Apple's US free games feed](https://itunes.apple.com/us/rss/topfreeapplications/limit=100/genre=6014/json).
+- Steam uses [most played](https://store.steampowered.com/charts/mostplayed) with artwork from the chart. This can include software.
 - Web uses [itch.io's popular browser games feed](https://itch.io/games/platform-web/popular.xml).
 
-Dates are UTC collection dates. A missing or incomplete platform is skipped independently. The weekly view counts 10 to 1 points per appearance and includes every distinct title. Only the latest seven calendar days are shown. GitHub Actions restores recent data from its cache. If evicted, history rebuilds from the checked-in snapshot and subsequent captures. No missing days are fabricated. Source availability, markup changes and rate limits can affect collection.
+Dates are UTC collection dates. A failed source is skipped independently. AppBrain sometimes skips ranks, so we accept 95–100 entries and preserve source positions. The weekly view awards 100 to 1 points per appearance and shows the highest-scoring 100 titles. Daily and weekly views offer 10 or 20 rows per page. CSV exports include all daily observations in the selected range. Only the latest seven calendar days are shown. GitHub Actions restores recent data from its cache. If evicted, history rebuilds from the checked-in snapshot and subsequent captures. No missing days are fabricated. Source availability, markup changes and rate limits can affect collection.
 
 ## Add a 3D model
 
@@ -56,9 +56,9 @@ To regenerate the entire collection from scratch, use Python with bpy 4.5.3 and 
 
 Each study in assets/mechanics.js includes a Steam reference, a two-state SVG diagram, a design lesson and a prototype prompt. Add corresponding second-round rules in twists. Shared URLs include the study ID, rule variant, art direction and constraint. The generator runs entirely in the browser.
 
-## Studio listings
+## Legacy app links
 
-Use `python3 -B scripts/sync.py` to refresh the public English Google Play developer catalog before building. Scheduled deployments try this too, falling back to checked-in listings on sync failure. The expected app IDs come from catalog.json. For a deliberate removal delete the entry and corresponding detail page. Keep new releases in the checked-in catalog to preserve them during outages. Configure social links in socials.json. Old app URLs and legal redirects are preserved.
+The studio page provides support and contact information. Individual app pages remain available at their original URLs. Use `python3 -B scripts/sync.py` to refresh the public English Google Play developer catalog before building. Scheduled deployments try this too, falling back to checked-in listings on sync failure. The expected app IDs come from catalog.json. For a deliberate removal delete the entry and corresponding detail page. Keep new releases in the checked-in catalog to preserve them during outages. Configure social links in socials.json. Old app URLs and legal redirects are preserved.
 
 ## AI connectors
 
@@ -77,7 +77,7 @@ With the server dependencies installed and Blender 4.5 Python bindings (bpy) ava
 
 ## Publish a game template
 
-The [Game templates](templates.html) page shows the BigBug games and apps from catalog.json as upcoming templates while assets/templates/catalog.json is an empty list. Once it has entries, the card row lists those templates with download links instead. Add an optional `"icon"` path to show a custom card icon. To publish a template:
+The homepage and [Game templates](templates.html) share a card deck. While assets/templates/catalog.json is empty, they display five preview concepts from scripts/build.py with artwork from scripts/covers.py. Once it has entries, the card row lists those templates with download links instead. Add an optional `"icon"` path to show a custom card icon. To publish a template:
 
 1. Put the project source in a ZIP at assets/templates/<id>.zip, e.g. assets/templates/endless-runner.zip. Use a lowercase ID with hyphens. Include a README and license, and leave out build output and editor caches.
 2. Add an entry to assets/templates/catalog.json:

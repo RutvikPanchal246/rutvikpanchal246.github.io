@@ -62,6 +62,7 @@ if(grid){
       e.currentTarget.textContent=on?'Reset example':action
     }
     grid.append(card)
+    if(String(id)===new URLSearchParams(location.search).get("study"))card.scrollIntoView()
   }
 }
 
