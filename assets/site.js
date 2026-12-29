@@ -33,9 +33,15 @@ if(dialog){
   }
   toggle.onclick=()=>setPlaying(toggle.textContent==='Play')
   clip.onchange=()=>{viewer.select(clip.value);setPlaying(true)}
-  let viewer,disposePanel,session=0
+  const wire=$('#wire')
+  function setWire(on){
+    wire.setAttribute('aria-pressed',String(on))
+    viewer?.wire(on)
+  }
+  wire.onclick=()=>setWire(wire.getAttribute('aria-pressed')!=='true')
+  let viewer,session=0
   $('.close').onclick=()=>dialog.close()
-  dialog.onclose=()=>{session++;disposePanel?.();disposePanel=null;viewer?.dispose();viewer=null}
+  dialog.onclose=()=>{session++;viewer?.dispose();viewer=null}
   $('.reset').onclick=()=>viewer?.reset()
   document.querySelectorAll('[data-model]').forEach(button=>button.onclick=async()=>{
     const id=button.dataset.model,token=++session
@@ -45,6 +51,8 @@ if(dialog){
     const [glb,zip]=dialog.querySelectorAll('a')
     glb.href='assets/models/'+id+'.glb'
     motion.hidden=true
+    wire.disabled=true
+    setWire(false)
     zip.textContent=model.animations?'Original Blender + GLB ZIP':'Original pack ZIP'
     zip.hidden=!model.zip
     zip.href='assets/models/'+id+'.zip'
@@ -55,14 +63,12 @@ if(dialog){
     status.textContent='Loading 3D…'
     dialog.showModal()
     try{
-      const [{show},{setup}]=await Promise.all([import('./viewer.js'),import('./workbench.js')])
+      const {show}=await import('./viewer.js')
       if(token!==session)return
       const next=await show(canvas,id)
       if(token!==session)return next.dispose()
       viewer=next
-      const params=new URLSearchParams(location.search)
-      const settings=params.get('model')===id?{target:Number(params.get('target'))||model.triangles,smooth:params.get('smooth')??80}:{}
-      disposePanel=setup(viewer,model,settings)
+      wire.disabled=false
       status.textContent=''
       if(viewer.clips.length){
         const names=[...new Set([...(model.animations||[]),...viewer.clips])].filter(n=>viewer.clips.includes(n))
@@ -153,7 +159,7 @@ function charts(data){
       }
       results.append(button)
     }
-    results.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src='assets/bug.svg'})
+    results.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.onerror=null;img.src='assets/icon.png'})
   }
   chart.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{platform=b.dataset.tab;update()})
   select.onchange=()=>{selected=select.value;update()}

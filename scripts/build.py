@@ -24,9 +24,10 @@ social = '<div><strong>Follow us</strong>' + ''.join(links) + '</div>' if links 
 play = """<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true">
 <path fill="#40bcff" d="M1 1L13 13 1 25Z"/><path fill="#ffca28" d="M13 13L17 9 24 13 17 17Z"/>
 <path fill="#00dc87" d="M1 1L17 9 13 13Z"/><path fill="#ff4059" d="M1 25L17 17 13 13Z"/></svg>"""
-nav = [('index','Home'), ('trends','Market trends'), ('models','3D models'), ('mechanics','Game mechanics'), ('ideas','Idea generator'), ('studio','Our apps')]
+nav = [('index','Home'), ('trends','Market trends'), ('models','3D models'), ('mechanics','Game mechanics'), ('ideas','Idea generator'), ('templates','Game templates'), ('studio','Our apps')]
 pages = []
 models = json.loads(Path('assets/models/catalog.json').read_text())
+templates = json.loads(Path('assets/templates/catalog.json').read_text())
 icons = {
     'cube':'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10',
     'trend':'M2 18l7-7 4 4 9-10m-7 0h7v7',
@@ -34,6 +35,7 @@ icons = {
     'download':'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
     'layers':'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
     'mail':'M2 5h20v14H2zM2 5l10 8L22 5',
+    'code':'M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16',
 }
 def icon(key):
     return f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icons[key]}"/></svg>'
@@ -42,7 +44,7 @@ def icon(key):
 def render(file, title, description, content):
     root = '../' if '/' in file else ''
     menu = ''.join(f'<a href="{root}{key}.html" class="{ "active" if file==key+".html" or (root and key=="studio") else ""}">{name}</a>' for key,name in nav)
-    logo = f'<a class="brand" href="{root}index.html"><img width="38" height="38" src="{root}assets/bug.svg" alt="">BigBug<span>Games</span></a>'
+    logo = f'<a class="brand" href="{root}index.html"><img width="195" height="128" src="{root}assets/logo.webp" alt="BigBug Games"></a>'
     url = BASE + (file if file != 'index.html' else '')
     pages.append(url)
     Path(file).write_text(f"""<!doctype html>
@@ -55,7 +57,8 @@ def render(file, title, description, content):
 <meta property="og:description" content="{e(description)}">
 <meta property="og:image" content="{BASE}assets/models/scene.webp">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="{root}assets/bug.svg">
+<link rel="icon" type="image/png" href="{root}assets/icon.png">
+<link rel="apple-touch-icon" href="{root}assets/icon.png">
 <link rel="preload" href="{root}assets/font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
 <script type="module" src="{root}assets/site.js"></script>
@@ -94,22 +97,11 @@ connect = '<a class="connectbar" href="connect.html"><span>Connect AI to your pr
 viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
 <div class="workbench"><div class="visual">
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
-<div class="viewtools"><button id="compare" aria-pressed="false" disabled>Show original</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+<div class="viewtools"><button id="wire" aria-pressed="false" disabled>Wireframe</button></div>
 <div id="motion" hidden><select aria-label="Animation clip"></select><button class="btn" type="button">Pause</button></div>
 <small>Drag to orbit · Scroll or pinch to zoom</small></div>
 <div class="spec"><h2 id="model-title"></h2><p></p>
-<fieldset id="tuning" disabled>
-<label for="budget">Target triangles <input type="number" step="1" id="budget"></label>
-<input id="density" type="range" aria-label="Triangle target" step="1">
-<div class="ratios"><button data-ratio=".25">25%</button><button data-ratio=".5">50%</button><button data-ratio="1">1×</button><button data-ratio="2">2×</button><button data-ratio="4">4×</button></div>
-<div id="surface" hidden><label for="rounding">Surface smoothing <output></output></label>
-<input type="range" id="rounding" min="0" max="100" step="5" value="80">
-<small>Subdivision adds faces. Smoothing rounds edges and can soften details.</small></div>
-</fieldset>
-<div id="actual" role="status"></div>
 <a class="btn primary" download>Download GLB</a>
-<button class="btn" id="lod" disabled>Download LOD pack</button>
-<small>Up to four standalone GLBs, starting at the selected detail. Counts can vary to preserve small parts.</small>
 <a class="sourcepack" download>Original pack ZIP</a></div></div></dialog>"""
 chart = '<div id="chart"></div>'
 preview = heading('trend','Trending games','trends','All charts') + chart
@@ -133,7 +125,7 @@ render('index.html','Game development resources','Discover game charts, free 3D 
 {heading('cube','Free 3D models','models','View library')}{cards(models[:4])}{pack}{connect}
 {preview}{mechanics}{viewer}""")
 render('models.html','Free 3D models','Download animated animals with editable Blender files and static game props.',f"""
-<div class="intro"><h1>Free 3D models</h1><p>Open a model to reduce triangles, smooth a higher-resolution mesh or download a set of detail levels. The woodland collection is free for personal and commercial projects.</p></div>
+<div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom, play its animations and download it. The woodland collection is free for personal and commercial projects.</p></div>
 {pack}<div class="filters" id="library"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
 {cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
 <details><summary>How to edit animal animations in Blender</summary><p>Extract the ZIP and open an animal’s .blend file in Blender 4.5 LTS or newer. Select its rig and switch to Pose Mode. In the Dope Sheet, choose Action Editor and select Idle, Walk, Run or Forage. Rotate a named bone and insert rotation keys. Save a copy, then export a GLB with Animations enabled and the animation mode set to Actions.</p><p>The four loops run in place at 24 fps. Drive travel in your game. Each animal uses one mesh, one material and vertex colors. Use a shader that reads vertex colors. No texture images or collision shapes are included.</p><a href="assets/models/ANIMALS.txt">Read the rig and timing guide</a></details>
@@ -150,6 +142,26 @@ render('mechanics.html','Game mechanics and analysis','Interactive studies of ga
 render('ideas.html','Game idea generator','Create a game development challenge from a mechanic.',"""
 <div class="intro"><h1>Game idea generator</h1><p>Pick a mechanic or let chance decide. Get a playable goal, design constraints and a plan for your first prototype.</p></div>
 <section id="challenge"></section>""")
+
+
+def template_cards(entries):
+    result = ''
+    for item in entries:
+        key, name = item['id'], e(item['name'])
+        result += f"""<article><h3>{name}</h3><small>{e(item['engine'])}</small><p>{e(item['description'])}</p>
+<a class="btn primary" href="assets/templates/{key}.zip" download>{icon('download')} Download template</a></article>"""
+    return '<div class="templates">'+result+'</div>'
+
+
+coming = f"""<section class="soon">
+<span>{icon('code')}</span><strong>COMING SOON</strong>
+<h2>Ready-made templates for your game</h2>
+<p>We’re working on it right now. Soon you’ll be able to download starter projects with core gameplay already in place, so you can skip the setup and start building your own game.</p>
+<div class="actions"><a class="btn primary" href="models.html">{icon('cube')} Browse free 3D models</a><a class="btn" href="mailto:{EMAIL}?subject=Game%20template%20request">{icon('mail')} Request a template</a></div>
+</section>"""
+render('templates.html','Game templates','Download ready-made game templates and start building your game faster.',f"""
+<div class="intro"><h1>Game templates</h1><p>Ready-made source code for common game types. Download a template, open it in your engine and make it your own.</p></div>
+{template_cards(templates) if templates else coming}""")
 groups = {'games': [], 'apps': []}
 for item in items:
     group = 'games' if item['category'].startswith('GAME_') else 'apps'

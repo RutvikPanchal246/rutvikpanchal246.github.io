@@ -75,12 +75,15 @@ Run `python3 -B scripts/tests/unreal_import.py` to exercise the packaged plugin 
 
 With the server dependencies installed and Blender 4.5 Python bindings (bpy) available, run `python scripts/tests/blender_import.py`. This creates a temporary .blend file, calls the MCP server and imports the resulting GLBs with the packaged add-on.
 
-## Triangle controls, resurfacing and LOD packs
+## Publish a game template
 
-Open any of the 13 catalog models to edit geometry locally. Enter a target between 10% and 400% of the original triangle count. The preview reports the measured result. Below 100%, meshoptimizer simplifies separate components and keeps small features. Above 100%, long edges split first. The smoothing slider blends flat subdivision with Loop-style rounding and smooth normals. At 0% subdivision preserves the existing facets. Upscaling cannot reconstruct details missing from the original. Check thin joints, silhouettes and hard edges before using an edited asset.
+The [Game templates](templates.html) page shows a coming-soon message while assets/templates/catalog.json is an empty list. To publish a template:
 
-The edited GLB retains the source skeleton and animations. LOD packs use the selected target and approximately 70%, 45% and 25% of it, each computed directly from the original. Repeated levels are skipped. Check levels.json and set distances in the target engine. ZIPs with Blender sources remain the original files.
+1. Put the project source in a ZIP at assets/templates/<id>.zip, e.g. assets/templates/endless-runner.zip. Use a lowercase ID with hyphens. Include a README and license, and leave out build output and editor caches.
+2. Add an entry to assets/templates/catalog.json:
 
-Edit scripts/optimizer.js and run `npm run optimizer` to regenerate the shared ES module including dependency licenses. The browser loads it in assets/mesh-worker.js. The Python site build includes the same module in the MCP archive. Run `node scripts/tests/optimizer.mjs` for mesh, skin, animation and LOD checks, and `node scripts/tests/optimizer-ui.mjs` with the preview server running for download and visual checks.
+```json
+[{"id": "endless-runner", "name": "Endless runner", "engine": "Unity 2022.3", "description": "Lane switching, obstacles, coins and a score screen."}]
+```
 
-The current pipeline supports the catalog's flat-color props and single-bone-per-vertex animal parts. Avoid arbitrary textured, morph-target or blended-weight meshes until the supported attribute set is expanded. Original downloads are available independently of geometry editing.
+3. Run `python3 scripts/build.py` and `python3 scripts/check.py`, then push. The page lists each template with a download button. Templates appear in the order of the catalog.

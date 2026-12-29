@@ -9,19 +9,9 @@ export async function show(canvas,id) {
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(30,1,.01,1000)
   const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
-  const source=await (await fetch('assets/models/'+id+'.glb')).arrayBuffer()
-  const loader=new GLTFLoader()
-  const {scene:model,animations,parser}=await loader.parseAsync(source,'')
-  // Keep the active skeleton, action clock, camera and controls while comparing meshes.
-  const slots=[]
-  const keyFor=(parser,m)=>{
-    const {meshes,primitives}=parser.associations.get(m)
-    return meshes+':'+primitives
-  }
-  model.traverse(m=>{
-    if(m.isMesh)slots.push({m,key:keyFor(parser,m),original:m.geometry})
-  })
-  model.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
+  const {scene:model,animations}=await new GLTFLoader().loadAsync('assets/models/'+id+'.glb')
+  const meshes=[]
+  model.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;meshes.push(m)}})
   const bounds=new T.Box3().setFromObject(model)
   const size=bounds.getSize(new T.Vector3()), scale=5/Math.max(...size.toArray())
   const pivot=new T.Group()
@@ -74,44 +64,16 @@ export async function show(canvas,id) {
     mixer.update(0)
     draw()
   }
-  function compare(original){
-    for(const s of slots){
-      s.m.geometry=original||!s.variant?s.original:s.variant
-      if(s.m.isSkinnedMesh)s.m.boundingSphere=null
-    }
-    draw()
-  }
   function wire(enabled){
-    for(const {m} of slots)m.material.wireframe=enabled
+    for(const m of meshes)m.material.wireframe=enabled
     draw()
   }
-  async function preview(bytes,current){
-    if(!bytes){compare(true);return}
-    const parsed=await loader.parseAsync(bytes.buffer,'')
-    const replacements=new Map()
-    parsed.scene.traverse(m=>{
-      if(!m.isMesh)return
-      replacements.set(keyFor(parsed.parser,m),m.geometry)
-      m.material.dispose()
-      m.skeleton?.dispose()
-    })
-    if(!current()||slots.some(s=>!replacements.has(s.key))){
-      for(const g of replacements.values())g.dispose()
-      if(current())throw Error('Preview geometry does not match this model.')
-      return
-    }
-    for(const s of slots){
-      s.variant?.dispose()
-      s.variant=replacements.get(s.key)
-    }
-    compare(false)
-  }
-  return {source,compare,wire,preview,reset:()=>controls.reset(),clips:animations.map(a=>a.name),play,select,dispose(){
+  return {wire,reset:()=>controls.reset(),clips:animations.map(a=>a.name),play,select,dispose(){
     play(false)
     mixer.stopAllAction()
     mixer.uncacheRoot(model)
     controls.dispose();observer.disconnect()
-    for(const {m,variant,original} of slots){variant?.dispose();original.dispose();m.material.dispose();m.skeleton?.dispose()}
+    for(const m of meshes){m.geometry.dispose();m.material.dispose();m.skeleton?.dispose()}
     key.shadow.dispose();renderer.dispose()
   }}
 }

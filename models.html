@@ -8,14 +8,15 @@
 <meta property="og:description" content="Download animated animals with editable Blender files and static game props.">
 <meta property="og:image" content="https://rutvikpanchal246.github.io/assets/models/scene.webp">
 <link rel="canonical" href="https://rutvikpanchal246.github.io/models.html">
-<link rel="icon" href="assets/bug.svg">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preload" href="assets/font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="module" src="assets/site.js"></script>
 </head><body>
-<header class="wrap bar"><a class="brand" href="index.html"><img width="38" height="38" src="assets/bug.svg" alt="">BigBug<span>Games</span></a><nav><a href="index.html" class="">Home</a><a href="trends.html" class="">Market trends</a><a href="models.html" class="active">3D models</a><a href="mechanics.html" class="">Game mechanics</a><a href="ideas.html" class="">Idea generator</a><a href="studio.html" class="">Our apps</a></nav><a class="btn contact" href="connect.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> Connect AI</a></header>
+<header class="wrap bar"><a class="brand" href="index.html"><img width="195" height="128" src="assets/logo.webp" alt="BigBug Games"></a><nav><a href="index.html" class="">Home</a><a href="trends.html" class="">Market trends</a><a href="models.html" class="active">3D models</a><a href="mechanics.html" class="">Game mechanics</a><a href="ideas.html" class="">Idea generator</a><a href="templates.html" class="">Game templates</a><a href="studio.html" class="">Our apps</a></nav><a class="btn contact" href="connect.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> Connect AI</a></header>
 <main class="wrap">
-<div class="intro"><h1>Free 3D models</h1><p>Open a model to reduce triangles, smooth a higher-resolution mesh or download a set of detail levels. The woodland collection is free for personal and commercial projects.</p></div>
+<div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom, play its animations and download it. The woodland collection is free for personal and commercial projects.</p></div>
 <section class="wild" id="animals">
 <div><strong>FREE ANIMAL PACK</strong>
 <h2>Woodland animals</h2>
@@ -69,26 +70,15 @@
 <div class="heading"><h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 18l7-7 4 4 9-10m-7 0h7v7"/></svg>Trending games</h2><a href="trends.html">All charts <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div id="chart"></div><dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
 <div class="workbench"><div class="visual">
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
-<div class="viewtools"><button id="compare" aria-pressed="false" disabled>Show original</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+<div class="viewtools"><button id="wire" aria-pressed="false" disabled>Wireframe</button></div>
 <div id="motion" hidden><select aria-label="Animation clip"></select><button class="btn" type="button">Pause</button></div>
 <small>Drag to orbit · Scroll or pinch to zoom</small></div>
 <div class="spec"><h2 id="model-title"></h2><p></p>
-<fieldset id="tuning" disabled>
-<label for="budget">Target triangles <input type="number" step="1" id="budget"></label>
-<input id="density" type="range" aria-label="Triangle target" step="1">
-<div class="ratios"><button data-ratio=".25">25%</button><button data-ratio=".5">50%</button><button data-ratio="1">1×</button><button data-ratio="2">2×</button><button data-ratio="4">4×</button></div>
-<div id="surface" hidden><label for="rounding">Surface smoothing <output></output></label>
-<input type="range" id="rounding" min="0" max="100" step="5" value="80">
-<small>Subdivision adds faces. Smoothing rounds edges and can soften details.</small></div>
-</fieldset>
-<div id="actual" role="status"></div>
 <a class="btn primary" download>Download GLB</a>
-<button class="btn" id="lod" disabled>Download LOD pack</button>
-<small>Up to four standalone GLBs, starting at the selected detail. Counts can vary to preserve small parts.</small>
 <a class="sourcepack" download>Original pack ZIP</a></div></div></dialog></main>
 <footer><div class="wrap foot">
-<div><a class="brand" href="index.html"><img width="38" height="38" src="assets/bug.svg" alt="">BigBug<span>Games</span></a><small>© BigBug Games</small></div>
-<div><strong>Explore</strong><a href="index.html" class="">Home</a><a href="trends.html" class="">Market trends</a><a href="models.html" class="active">3D models</a><a href="mechanics.html" class="">Game mechanics</a><a href="ideas.html" class="">Idea generator</a><a href="studio.html" class="">Our apps</a><a href="connect.html">Connect AI</a></div>
+<div><a class="brand" href="index.html"><img width="195" height="128" src="assets/logo.webp" alt="BigBug Games"></a><small>© BigBug Games</small></div>
+<div><strong>Explore</strong><a href="index.html" class="">Home</a><a href="trends.html" class="">Market trends</a><a href="models.html" class="active">3D models</a><a href="mechanics.html" class="">Game mechanics</a><a href="ideas.html" class="">Idea generator</a><a href="templates.html" class="">Game templates</a><a href="studio.html" class="">Our apps</a><a href="connect.html">Connect AI</a></div>
 <div><strong>Studio</strong><a href="studio.html#about">About us</a><a href="studio.html#contact">Contact us</a><a href="https://sites.google.com/view/bigbug-games-privacy/home">Privacy Policy</a><a href="https://sites.google.com/view/bigbug-games-terms-condition/home">Terms &amp; Conditions</a></div>
 <div><strong>Follow us</strong><a href="https://www.instagram.com/bigbug.games/?utm_source=ig_web_button_share_sheet">Instagram</a><a href="https://x.com/bigbuggame?s=20">X (Twitter)</a><a href="https://www.linkedin.com/company/bigbug-games/about/?viewAsMember=true">LinkedIn</a><a href="https://youtube.com/@the_217_files?si=yVrCVs0HkNbJrjSK">YouTube</a></div>
 </div></footer>

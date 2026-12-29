@@ -21,7 +21,7 @@ class Links(HTMLParser):
                 assert f'id="{url.fragment}"' in target.read_text(), (path, value)
 
 
-paths = [Path(name + '.html') for name in ['index', 'privacy', 'terms', 'studio', 'models', 'trends', 'mechanics', 'ideas', 'connect']]
+paths = [Path(name + '.html') for name in ['index', 'privacy', 'terms', 'studio', 'models', 'trends', 'mechanics', 'ideas', 'templates', 'connect']]
 home = paths[3].read_text()
 for item in json.loads(Path('catalog.json').read_text()):
     path = Path('apps') / (item['slug'] + '.html')
@@ -52,8 +52,16 @@ with ZipFile(models/'woodland-animals.zip') as pack:
 assert 'scene' in ids
 print(f'Checked {len(ids)} models')
 
+templates = json.loads(Path('assets/templates/catalog.json').read_text())
+for item in templates:
+    assert {'id', 'name', 'engine', 'description'} <= set(item), item
+    with ZipFile(Path('assets/templates') / f"{item['id']}.zip") as package:
+        assert package.testzip() is None, item['id']
+assert len({item['id'] for item in templates}) == len(templates)
+print(f'Checked {len(templates)} templates')
+
 for name, expected in {
-    'mcp':['server.mjs','package.json','package-lock.json','models/library.json','models/optimizer.mjs','test.mjs'],
+    'mcp':['server.mjs','package.json','package-lock.json','models/library.json','test.mjs'],
     'unreal':['BigBugAssets/BigBugAssets.uplugin','BigBugAssets/Content/Python/init_unreal.py','BigBugAssets/Content/Python/bigbug_assets_editor.py'],
     'blender':['bigbug_assets/__init__.py'],
     'godot':['addons/bigbug/plugin.cfg','addons/bigbug/plugin.gd'],

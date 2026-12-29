@@ -77,73 +77,33 @@ const nextStep={
   Unity:'Use Tools > BigBug > Refresh Models in Unity.',
   Godot:'Use Project > Tools > BigBug - Refresh Models in Godot.'
 }
-async function source(model){
-  const filename=model.id+'.glb'
-  const bundled=snapshot.some(m=>m.id===model.id&&m.sha256===model.sha256)
-  const data=bundled?await readFile(new URL(filename,local)):await fetchBytes(filename,model.bytes)
-  if(data.length!==model.bytes||hash(data)!==model.sha256||data.toString('ascii',0,4)!=='glTF')
-    throw Error('Invalid model or checksum mismatch')
-  return data
-}
-async function writeAsset(filename,data){
-  if(!project)throw Error('Select a project using --project in stdio mode.')
+async function install({id}){
+  const model=await asset(id)
   const {root,folder,engine}=project
-  const dir=join(root,folder),dest=join(dir,filename)
+  const dir=join(root,folder),filename=id+'.glb',dest=join(dir,filename)
   if(await realpath(root)!==root)throw Error('Project path changed')
   if(engine==='Unity'&&!(await lstat(join(root,'Assets'))).isDirectory())throw Error('Invalid Assets folder')
   await mkdir(dir).catch(e=>{if(e.code!=='EEXIST')throw e})
   if(!(await lstat(dir)).isDirectory()||await realpath(dir)!==dir)throw Error('Refusing redirected folder')
+  const bundled=snapshot.some(m=>m.id===id&&m.sha256===model.sha256)
+  const data=bundled?await readFile(new URL(filename,local)):await fetchBytes(filename,model.bytes)
+  if(data.length!==model.bytes||hash(data)!==model.sha256||data.toString('ascii',0,4)!=='glTF')
+    throw Error('Invalid model or checksum mismatch')
+  // Publish only complete files. A hard link fails atomically if the destination exists.
   const temp=join(dir,'.'+randomUUID()+'.tmp')
   await writeFile(temp,data,{flag:'wx'})
-  let status='GLB staged'
   try{
     await link(temp,dest)
   }catch(e){
     if(e.code!=='EEXIST')throw e
-    if(!(await lstat(dest)).isFile()||hash(await readFile(dest))!==hash(data))
+    if(!(await lstat(dest)).isFile()||hash(await readFile(dest))!==model.sha256)
       throw Error('Existing asset differs. No files overwritten.')
-    status='already present'
+    return {engine,path:folder+'/'+filename,status:'already present',next:nextStep[engine]}
   }finally{await unlink(temp)}
-  return {engine,path:folder+'/'+filename,status,next:nextStep[engine]}
-}
-
-async function variant({id,target_triangles,smoothing=80,save_to_project=false},pack=false){
-  const model=await asset(id)
-  const target=target_triangles??model.triangles
-  const min=Math.ceil(model.triangles*.1),max=model.triangles*4
-  if(target<min||target>max)throw Error('Choose a target between '+min+' and '+max+' triangles.')
-  const {optimize,lodPack}=await import(new URL('optimizer.mjs',local))
-  const original=await source(model)
-  const prefix=id+'-t'+target+(target>model.triangles?'-s'+smoothing:'')
-  const preview=new URL('../../models.html',base)
-  preview.search=new URLSearchParams({model:id,target,smooth:smoothing})
-  const result={
-    original_triangles:model.triangles,requested_triangles:target,
-    preview:preview.href,animations:model.animations||[]
-  }
-  if(pack){
-    const {levels,bytes,entries}=await lodPack(original,prefix,target,smoothing/100)
-    result.levels=levels
-    result.zip_bytes=bytes.length
-    if(save_to_project){
-      result.files=[]
-      for(const {file} of levels)result.files.push(await writeAsset(file,entries[file]))
-      result.archive=(await writeAsset(prefix+'-lods.zip',bytes)).path
-    }
-  }else{
-    const {triangles,bytes}=await optimize(original,target,smoothing/100)
-    result.triangles=triangles
-    result.bytes=bytes.length
-    if(save_to_project)Object.assign(result,await writeAsset(prefix+'.glb',bytes))
-  }
-  return result
-}
-async function install(input){
-  if(input.target_triangles!==undefined)return variant({...input,save_to_project:true})
-  return writeAsset(input.id+'.glb',await source(await asset(input.id)))
+  return {engine,path:folder+'/'+filename,status:'GLB staged',next:nextStep[engine]}
 }
 function create(){
-  const server=new McpServer({name:'bigbug-assets',version:'1.2.0'})
+  const server=new McpServer({name:'bigbug-assets',version:'1.3.0'})
   function tool(name,description,inputSchema,fn,write=false){
     server.registerTool(name,{description,inputSchema,annotations:{
       readOnlyHint:!write,destructiveHint:false,idempotentHint:true,openWorldHint:true
@@ -171,15 +131,7 @@ function create(){
     if(format==='zip'&&!model.zip)throw Error('No ZIP for this model')
     return {url:base+id+'.'+format}
   })
-  const target=z.number().int().positive().describe('Triangle target, 10% to 400% of the original. Actual count may vary.')
-  const smoothing=z.number().int().min(0).max(100).optional().describe('Upscaling only. 0 keeps flat faces, 100 rounds surfaces. Default 80.')
-  const save=project?{save_to_project:z.boolean().optional().describe('Write new files to the configured project. Default false.')}:{}
-  tool('optimize_model','Reduce or resurface a model while keeping the rig and clips. Returns the actual count and a browser preview with GLB download.',
-    {id:slug,target_triangles:target,smoothing,...save},input=>variant(input),!!project)
-  tool('generate_lods','Build up to four mesh levels, starting at the requested count or original. Use the preview link to download a ZIP. Project export also stages separate GLBs.',
-    {id:slug,target_triangles:target.optional(),smoothing,...save},input=>variant(input,true),!!project)
-  if(project)tool('import_model','Save a catalog GLB in the configured '+project.engine+' project under '+project.folder+'. Optionally set target_triangles to reduce or resurface it. Never overwrites or edits scenes.',
-    {id:slug,target_triangles:target.optional(),smoothing},install,true)
+  if(project)tool('import_model','Save a catalog GLB in the configured '+project.engine+' project under '+project.folder+'. Never overwrites or edits scenes.',{id:slug},install,true)
   return server
 }
 if(!args.http){

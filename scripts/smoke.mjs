@@ -117,7 +117,7 @@ assert.equal(fs.readFileSync(await (await csv).path(),'utf8').split('\n').length
 await page.unroute('**/assets/trends.json')
 for(const width of [320,390,768,1024,1150]){
  await page.setViewportSize({width,height:900})
- for(const name of ['index','mechanics','ideas','models','trends','studio','connect','apps/heartly']){
+ for(const name of ['index','mechanics','ideas','models','templates','trends','studio','connect','apps/heartly']){
   await go(name)
   await page.waitForTimeout(100)
   if(width===390&&name==='index')await page.screenshot({path:'/tmp/bbmobile.png'})
