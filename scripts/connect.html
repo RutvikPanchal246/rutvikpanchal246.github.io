@@ -1,5 +1,5 @@
 <section class="connectHero">
-<div><strong>BIGBUG ASSET MCP &nbsp; / &nbsp; v1.1</strong>
+<div><strong>BIGBUG ASSET MCP &nbsp; / &nbsp; v1.2</strong>
 <h1>From prompt to project.</h1>
 <p>Find a model in Claude, ChatGPT or Codex and import it into Unity, Godot, Unreal Engine or Blender. Your assistant can add assets to the project you choose. You decide where to place them.</p>
 <a href="assets/connect/bigbug-mcp.zip" download class="btn primary">Download MCP server ↓</a>
@@ -11,7 +11,7 @@
 <h2><b>1</b>Install the server</h2>
 <p>Install <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. Extract the MCP server ZIP into a permanent folder outside your project. Open a terminal in the folder containing server.mjs and run this command.</p>
 <div class="command"><code>npm ci --ignore-scripts</code><button>Copy</button></div>
-<p>Upgrading from v1.0? Extract v1.1 into a fresh folder and update your assistant’s server path. The package includes the woodland collection. New models come from the BigBug catalog. No BigBug account is needed.</p>
+<p>Upgrading from an earlier version? Extract v1.2 into a fresh folder and update your assistant’s server path. The package includes the woodland collection. New models come from the BigBug catalog. No BigBug account is needed.</p>
 </section>
 <section>
 <h2><b>2</b>Choose your project</h2>
@@ -58,8 +58,11 @@
 <h2><b>4</b>Try a prompt</h2>
 <div class="command prompt"><code id="prompt"></code><button>Copy</button></div>
 <p id="finish"></p>
+<details><summary>Reduce triangles or resurface a model</summary>
+<p>Try “Use optimize_model to resurface the fox to 6,592 triangles with smoothing 90. Show me the preview.” For smaller versions, try “Use generate_lods for the fox starting at 824 triangles.”</p>
+<p>Open the preview link to compare and download. With a connected project you can ask to save the result there. The original files stay unchanged.</p></details>
 </section>
-<details><summary>What can the assistant change?</summary><p>Search, details and download links are read-only. A project-enabled connection adds import_model. It writes verified GLB files only into the BigBug folder, leaves existing files intact and never modifies your scene. Remove the connection in your client to revoke access. To change projects, remove the old entry and repeat setup.</p></details>
+<details><summary>What can the assistant change?</summary><p>Search, details and download links are read-only. With project access, import_model can add GLBs. The optimizer and LOD tools can save GLBs and ZIPs when you request a project export. Files go into the BigBug folder. The server leaves existing files and scenes intact. Remove the connection in your client to revoke access. To change projects, remove the old entry and repeat setup.</p></details>
 <details><summary>Troubleshooting</summary><p>Run <strong>npm test</strong> in the extracted server folder. Verify Node is on your PATH, both paths are absolute and your client has restarted. If an import fails, check that the project is writable and the filesystem supports hard links. In Unity, make sure glTFast handles the GLB extension. In Blender, check that the saved file is in the configured folder and switch to Object Mode. In Unreal, check the Output Log for BigBug messages. Existing destination folders are skipped. If the Tools command is missing, check that the plugin is enabled and restart the editor.</p></details>
 </div>
 <script type="module" src="assets/connect.js"></script>

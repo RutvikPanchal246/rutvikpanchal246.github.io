@@ -9,21 +9,33 @@ if($('#studies')||$('#challenge'))import('./mechanics.js')
 const dialog=$('#viewer')
 if(dialog){
   const catalog=read('models/catalog')
-  const search=$('input'),category=$('select')
+  const search=$('#library input'),category=$('#library select')
   async function filter(){
     const items=await catalog
     let count=0
     for(const el of document.querySelectorAll('.prop')){
       const item=items.find(m=>m.id===el.querySelector('button').dataset.model)
-      el.hidden=(category.value && item.category!==category.value)||!item.name.toLowerCase().includes(search.value.trim().toLowerCase())
+      el.hidden=(category.value && item.category!==category.value)||![item.name,item.category,...item.tags||[]].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
       if(!el.hidden)count++
     }
     $('#empty').hidden=!!count
   }
-  if(search)search.oninput=category.onchange=filter
-  let viewer,session=0
+  if(search){
+    const requested=new URLSearchParams(location.search).get('category')
+    if([...category.options].some(o=>o.value===requested))category.value=requested
+    search.oninput=category.onchange=filter
+    filter()
+  }
+  const motion=$('#motion'),clip=$('#motion select'),toggle=$('#motion button')
+  function setPlaying(active){
+    viewer.play(active)
+    toggle.textContent=active?'Pause':'Play'
+  }
+  toggle.onclick=()=>setPlaying(toggle.textContent==='Play')
+  clip.onchange=()=>{viewer.select(clip.value);setPlaying(true)}
+  let viewer,disposePanel,session=0
   $('.close').onclick=()=>dialog.close()
-  dialog.onclose=()=>{session++;viewer?.dispose();viewer=null}
+  dialog.onclose=()=>{session++;disposePanel?.();disposePanel=null;viewer?.dispose();viewer=null}
   $('.reset').onclick=()=>viewer?.reset()
   document.querySelectorAll('[data-model]').forEach(button=>button.onclick=async()=>{
     const id=button.dataset.model,token=++session
@@ -32,6 +44,8 @@ if(dialog){
     $('.spec p').textContent=model.category+' · '+model.triangles.toLocaleString()+' triangles'
     const [glb,zip]=dialog.querySelectorAll('a')
     glb.href='assets/models/'+id+'.glb'
+    motion.hidden=true
+    zip.textContent=model.animations?'Original Blender + GLB ZIP':'Original pack ZIP'
     zip.hidden=!model.zip
     zip.href='assets/models/'+id+'.zip'
     const canvas=document.createElement('canvas')
@@ -41,11 +55,22 @@ if(dialog){
     status.textContent='Loading 3D…'
     dialog.showModal()
     try{
-      const {show}=await import('./viewer.js')
+      const [{show},{setup}]=await Promise.all([import('./viewer.js'),import('./workbench.js')])
       if(token!==session)return
       const next=await show(canvas,id)
       if(token!==session)return next.dispose()
-      viewer=next;status.textContent=''
+      viewer=next
+      const params=new URLSearchParams(location.search)
+      const settings=params.get('model')===id?{target:Number(params.get('target'))||model.triangles,smooth:params.get('smooth')??80}:{}
+      disposePanel=setup(viewer,model,settings)
+      status.textContent=''
+      if(viewer.clips.length){
+        const names=[...new Set([...(model.animations||[]),...viewer.clips])].filter(n=>viewer.clips.includes(n))
+        clip.replaceChildren(...names.map(n=>new Option(n,n)))
+        motion.hidden=false
+        viewer.select(clip.value)
+        setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      }
     }catch{
       if(token===session){
         canvas.style.background='center / contain no-repeat url("assets/models/'+id+'.webp")'
@@ -53,6 +78,8 @@ if(dialog){
       }
     }
   })
+  const requested=new URLSearchParams(location.search).get('model')
+  if(requested)Array.from(document.querySelectorAll('[data-model]')).find(el=>el.dataset.model===requested)?.click()
 }
 
 const chart=$('#chart')

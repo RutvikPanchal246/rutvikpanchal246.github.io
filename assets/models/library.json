@@ -116,5 +116,179 @@
       "island",
       "forest"
     ]
+  },
+  {
+    "id": "fox",
+    "name": "Red fox",
+    "category": "Animals",
+    "triangles": 1648,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 240908,
+    "sha256": "3cf1258335f683369c8427020baf5fe21866a91290b44e7830af77b1c1391e13"
+  },
+  {
+    "id": "bear",
+    "name": "Brown bear",
+    "category": "Animals",
+    "triangles": 1666,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 242524,
+    "sha256": "603d85c14fef7dd361429a7fcb07755e4b15fe8008c701184157f6abb7dd65a2"
+  },
+  {
+    "id": "rabbit",
+    "name": "Wild rabbit",
+    "category": "Animals",
+    "triangles": 1402,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 207244,
+    "sha256": "9e404c4577148a6b34c8bb8d673f995d989c3aa8e0f2cffc75fe43c5c5bdc79f"
+  },
+  {
+    "id": "deer",
+    "name": "Woodland stag",
+    "category": "Animals",
+    "triangles": 2058,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 286892,
+    "sha256": "f4c4503538ebf9ad177f4c4ad22d4106016705476c8b3501ded5de83d07d2469"
+  },
+  {
+    "id": "raccoon",
+    "name": "Raccoon",
+    "category": "Animals",
+    "triangles": 1704,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 247312,
+    "sha256": "bafaee80113b0eb0820c560b0fc4c0dff4f65e57c565ab5dc6af9e2ee3a30984"
+  },
+  {
+    "id": "boar",
+    "name": "Wild boar",
+    "category": "Animals",
+    "triangles": 1626,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "bytes": 236724,
+    "sha256": "afbe7e6f5c7324b4f795b7223119fa8f7bebea0eb979eb6d447e6bb237a5fee6"
   }
 ]

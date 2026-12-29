@@ -44,11 +44,16 @@ for item in json.loads((models/'catalog.json').read_text()):
         with ZipFile(models/f'{key}.zip') as package:
             assert package.testzip() is None, key
             assert package.read(key+'.glb') == (models/f'{key}.glb').read_bytes()
+with ZipFile(models/'woodland-animals.zip') as pack:
+    for key in ('fox','deer','bear','rabbit','raccoon','boar'):
+        with ZipFile(models/f'{key}.zip') as single:
+            for suffix in ('.blend','.glb'):
+                assert pack.read(key+suffix) == single.read(key+suffix)
 assert 'scene' in ids
 print(f'Checked {len(ids)} models')
 
 for name, expected in {
-    'mcp':['server.mjs','package.json','package-lock.json','models/library.json','test.mjs'],
+    'mcp':['server.mjs','package.json','package-lock.json','models/library.json','models/optimizer.mjs','test.mjs'],
     'unreal':['BigBugAssets/BigBugAssets.uplugin','BigBugAssets/Content/Python/init_unreal.py','BigBugAssets/Content/Python/bigbug_assets_editor.py'],
     'blender':['bigbug_assets/__init__.py'],
     'godot':['addons/bigbug/plugin.cfg','addons/bigbug/plugin.gd'],

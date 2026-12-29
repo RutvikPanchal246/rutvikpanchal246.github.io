@@ -77,8 +77,9 @@ def cards(entries):
     for item in entries:
         key = item['id']
         name = e(item['name'])
+        badge = '4 clips' if item.get('animations') else 'Free'
         result += f"""<article class="prop {key}">
-<button data-model="{key}" aria-label="Preview {name} in 3D"><span class="art"><img loading="lazy" src="assets/models/{key}.webp" alt=""><b>Free</b>{icon('cube')}</span>
+<button data-model="{key}" aria-label="Preview {name} in 3D"><span class="art"><img loading="lazy" src="assets/models/{key}.webp" alt=""><b>{badge}</b>{icon('cube')}</span>
 <strong>{name}</strong><small>{e(item['category'])} · {item['triangles']:,} tris</small></button>
 <a href="assets/models/{key}.glb" download aria-label="Download {name} GLB">{icon('download')}</a></article>"""
     return '<div class="props">'+result+'</div>'
@@ -91,12 +92,36 @@ def heading(key,title,page,label):
 render('connect.html', 'Connect AI to Unity, Godot, Unreal Engine and Blender', 'Install BigBug Asset MCP for Claude, ChatGPT and Codex.', Path('scripts/connect.html').read_text())
 connect = '<a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>'
 viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
+<div class="workbench"><div class="visual">
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
-<div class="spec"><small>Drag to orbit · Scroll or pinch to zoom</small><h2 id="model-title"></h2><p></p>
-<a class="btn primary" download>Download GLB</a> <a class="btn" download>Full pack ZIP</a></div></dialog>"""
+<div class="viewtools"><button id="compare" aria-pressed="false" disabled>Show original</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+<div id="motion" hidden><select aria-label="Animation clip"></select><button class="btn" type="button">Pause</button></div>
+<small>Drag to orbit · Scroll or pinch to zoom</small></div>
+<div class="spec"><h2 id="model-title"></h2><p></p>
+<fieldset id="tuning" disabled>
+<label for="budget">Target triangles <input type="number" step="1" id="budget"></label>
+<input id="density" type="range" aria-label="Triangle target" step="1">
+<div class="ratios"><button data-ratio=".25">25%</button><button data-ratio=".5">50%</button><button data-ratio="1">1×</button><button data-ratio="2">2×</button><button data-ratio="4">4×</button></div>
+<div id="surface" hidden><label for="rounding">Surface smoothing <output></output></label>
+<input type="range" id="rounding" min="0" max="100" step="5" value="80">
+<small>Subdivision adds faces. Smoothing rounds edges and can soften details.</small></div>
+</fieldset>
+<div id="actual" role="status"></div>
+<a class="btn primary" download>Download GLB</a>
+<button class="btn" id="lod" disabled>Download LOD pack</button>
+<small>Up to four standalone GLBs, starting at the selected detail. Counts can vary to preserve small parts.</small>
+<a class="sourcepack" download>Original pack ZIP</a></div></div></dialog>"""
 chart = '<div id="chart"></div>'
 preview = heading('trend','Trending games','trends','All charts') + chart
 mechanics = heading('layers','Game mechanics','mechanics','All breakdowns') + '<div id="studies"></div>'
+pack = """<section class="wild" id="animals">
+<div><strong>FREE ANIMAL PACK</strong>
+<h2>Woodland animals</h2>
+<p>Six rigged animals for mobile games. Preview Idle, Walk, Run and Forage, then edit each Action in Blender.</p>
+<a class="btn primary" href="assets/models/woodland-animals.zip" download>Download all six ↓</a>
+<a class="btn" href="models.html?category=Animals#library">Preview animals →</a>
+<small>GLB + Blender 4.5 sources · 1,402–2,058 triangles per animal</small></div>
+<div class="wildart" aria-hidden="true"><img src="assets/models/deer.webp" alt=""><img src="assets/models/fox.webp" alt=""><img src="assets/models/rabbit.webp" alt=""></div></section>"""
 render('index.html','Game development resources','Discover game charts, free 3D models and interactive game mechanics.',f"""
 <section class="hero">
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -105,13 +130,14 @@ render('index.html','Game development resources','Discover game charts, free 3D 
 <div class="actions"><a class="btn primary" href="trends.html">{icon('trend')} Market trends</a><a class="btn" href="models.html">{icon('cube')} Browse models</a></div></div>
 <button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite" fetchpriority="high"><span>{icon('cube')} View in 3D</span></button>
 </section>
-{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}{connect}
+{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}{pack}{connect}
 {preview}{mechanics}{viewer}""")
-render('models.html','Free 3D models','Preview and download game assets in GLB and OBJ formats.',f"""
-<div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom and download. The woodland collection is free for personal and commercial projects.</p></div>
-{connect}<div class="filters"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
+render('models.html','Free 3D models','Download animated animals with editable Blender files and static game props.',f"""
+<div class="intro"><h1>Free 3D models</h1><p>Open a model to reduce triangles, smooth a higher-resolution mesh or download a set of detail levels. The woodland collection is free for personal and commercial projects.</p></div>
+{pack}<div class="filters" id="library"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
 {cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
-<details><summary>Importing models into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The woodland models use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
+<details><summary>How to edit animal animations in Blender</summary><p>Extract the ZIP and open an animal’s .blend file in Blender 4.5 LTS or newer. Select its rig and switch to Pose Mode. In the Dope Sheet, choose Action Editor and select Idle, Walk, Run or Forage. Rotate a named bone and insert rotation keys. Save a copy, then export a GLB with Animations enabled and the animation mode set to Actions.</p><p>The four loops run in place at 24 fps. Drive travel in your game. Each animal uses one mesh, one material and vertex colors. Use a shader that reads vertex colors. No texture images or collision shapes are included.</p><a href="assets/models/ANIMALS.txt">Read the rig and timing guide</a></details>
+{connect}<details><summary>Importing static props into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The static props use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
 {preview}{viewer}""")
 render('trends.html','Game market trends','Seven days of mobile, Steam and browser game rankings.',"""
 <div class="intro"><h1>Game market trends</h1><p>Follow the top 10 on each platform. Compare daily ranks and spot new entries across the last seven days.</p></div>

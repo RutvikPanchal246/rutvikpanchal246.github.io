@@ -35,3 +35,12 @@ In Blender, install the Blender ZIP with Preferences → Add-ons → Install fro
 The server refreshes the public manifest on demand every five minutes. It uses matching bundled GLBs when possible and verifies each GLB against the manifest before writing. It trusts the BigBug site as asset publisher. Pass --offline to pin the included catalog. Run `node server.mjs --http` for read-only local Streamable HTTP at http://127.0.0.1:8787/mcp. This loopback address cannot be used directly as a public ChatGPT URL.
 
 [Setup and plugins](https://rutvikpanchal246.github.io/connect.html) · [Model library](https://rutvikpanchal246.github.io/models.html)
+
+## Optimizer tools (v1.2)
+
+- `optimize_model` accepts id and target_triangles (10% to 400% of the source). It returns the measured count, file size and browser preview URL. Above the original count, use smoothing from 0 (flat subdivision) to 100 (rounded surface). The default is 80. Detail targets are approximate.
+- `generate_lods` accepts id, optional target_triangles and smoothing. It reports up to four decreasing levels. Use Download LOD pack in the linked preview, or set save_to_project to true in a project-enabled session to export the ZIP and individual GLBs.
+- Both tools default to preview only. Set save_to_project to true to stage assets under new filenames. Alternatively, pass target_triangles and optional smoothing to import_model to stage a single edited GLB. The editor still controls placement and LOD switching.
+- Example request: “Resurface the fox to 6,592 triangles with smoothing 90 and save the resulting LODs in my project.”
+
+The service runs on your machine. Geometry changes preserve the catalog rigs and animation tracks. The original Blender source files remain available in the original asset ZIPs. For sharp-edged props, try smoothing 0 before increasing it.

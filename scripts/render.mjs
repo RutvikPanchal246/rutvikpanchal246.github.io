@@ -4,8 +4,8 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 try {
   const page=await browser.newPage()
   await page.goto('http://127.0.0.1:8109/mechanics.html')
-  for (const {id} of JSON.parse(fs.readFileSync('assets/models/catalog.json'))){
-    if(process.argv[2] && process.argv[2]!==id)continue
+  for (const {id,animations} of JSON.parse(fs.readFileSync('assets/models/catalog.json'))){
+    if(process.argv[2]==='animals'?!animations:process.argv[2]&&process.argv[2]!==id)continue
     const image=await page.evaluate(async id=>{
       const canvas=document.createElement('canvas')
       canvas.width=canvas.height=id==='scene'?1300:520

@@ -29,7 +29,7 @@ Dates are UTC collection dates. A missing or incomplete platform is skipped inde
 
 ## Add a 3D model
 
-The site needs no npm install for normal publishing. For asset development install Node.js 22+, Chrome and run `npm ci`. Use an original self-contained GLB, Y up, in meters with embedded materials, triangle meshes and no external dependencies. Keep uploads small. The viewer displays static meshes. Include usage terms for your own additions.
+The site needs no npm install for normal publishing. For asset development install Node.js 22+, Chrome and run `npm ci`. Use an original self-contained GLB, Y up, in meters with embedded materials, triangle meshes and no external dependencies. Keep uploads small. The viewer supports static meshes and animated GLB files. Include usage terms for your own additions.
 
 1. Put the GLB in assets/models, e.g. assets/models/stone-well.glb. Optionally add stone-well.zip containing that same GLB plus OBJ, MTL, textures and license.
 2. Keep the local preview server running and use a second terminal.
@@ -44,7 +44,13 @@ npm test
 
 3. Review the preview and include the files, updated assets/models/catalog.json and generated pages in your next push. Move an entry into the first four positions to feature it on the homepage. To edit an existing entry update the manifest directly.
 
-The woodland collection uses the terms in assets/models/LICENSE.txt. Run `npm run props` with zip installed to regenerate those seven models, `npm run viewer` after editing scripts/viewer.js, and `npm run render` to regenerate all thumbnails. The Three.js bundle loads on demand. Browser tests use local Chrome, intercept external images and check a simulated full week without changing any saved charts.
+The woodland collection uses the terms in assets/models/LICENSE.txt. Run `npm run props` with zip installed to regenerate the seven static props and scene, `npm run viewer` after editing scripts/viewer.js, and `npm run render` to regenerate all thumbnails. The Three.js bundle loads on demand. Browser tests use local Chrome, intercept external images and check a simulated full week without changing any saved charts.
+
+## Animated woodland animals
+
+The [complete pack](assets/models/woodland-animals.zip) and individual animal ZIPs include Blender 4.5 sources, GLB exports, the [editing guide](assets/models/ANIMALS.txt) and license. Edit the native sources in Pose Mode using the Action Editor. Each model uses a single vertex-color material and one skinned mesh. The 19-bone rig uses rigid weights and independent joint controls. Enable looping in your game engine and move the character through the world in code.
+
+To regenerate the entire collection from scratch, use Python with bpy 4.5.3 and run `python scripts/animals.py`. This replaces the generated asset files and will discard edits made directly inside the ZIPs. With the local preview server running, run `npm run render -- animals`, then rebuild the site and run the normal checks. Validate with `node scripts/tests/clips.mjs` and `python scripts/tests/animals.py` in the Blender Python environment. In MCP, search for the Animals category and use the ZIP format for editable files.
 
 ## Mechanics and challenges
 
@@ -68,3 +74,13 @@ Open [Connect AI](connect.html) on the preview server. This page generates local
 Run `python3 -B scripts/tests/unreal_import.py` to exercise the packaged plugin against a simulated Unreal API. For native testing, enable the plugin in an Unreal project, import a staged GLB and verify the mesh and materials in Content/BigBug. Repeat to check existing folders are skipped.
 
 With the server dependencies installed and Blender 4.5 Python bindings (bpy) available, run `python scripts/tests/blender_import.py`. This creates a temporary .blend file, calls the MCP server and imports the resulting GLBs with the packaged add-on.
+
+## Triangle controls, resurfacing and LOD packs
+
+Open any of the 13 catalog models to edit geometry locally. Enter a target between 10% and 400% of the original triangle count. The preview reports the measured result. Below 100%, meshoptimizer simplifies separate components and keeps small features. Above 100%, long edges split first. The smoothing slider blends flat subdivision with Loop-style rounding and smooth normals. At 0% subdivision preserves the existing facets. Upscaling cannot reconstruct details missing from the original. Check thin joints, silhouettes and hard edges before using an edited asset.
+
+The edited GLB retains the source skeleton and animations. LOD packs use the selected target and approximately 70%, 45% and 25% of it, each computed directly from the original. Repeated levels are skipped. Check levels.json and set distances in the target engine. ZIPs with Blender sources remain the original files.
+
+Edit scripts/optimizer.js and run `npm run optimizer` to regenerate the shared ES module including dependency licenses. The browser loads it in assets/mesh-worker.js. The Python site build includes the same module in the MCP archive. Run `node scripts/tests/optimizer.mjs` for mesh, skin, animation and LOD checks, and `node scripts/tests/optimizer-ui.mjs` with the preview server running for download and visual checks.
+
+The current pipeline supports the catalog's flat-color props and single-bone-per-vertex animal parts. Avoid arbitrary textured, morph-target or blended-weight meshes until the supported attribute set is expanded. Original downloads are available independently of geometry editing.

@@ -38,16 +38,19 @@ async function project(t,engine='Godot'){
 
 test('catalog-only stdio exposes no writes and filters by tags and budget',async t=>{
   const c=await connect(t)
-  assert.equal((await c.listTools()).tools.length,3)
+  assert.equal((await c.listTools()).tools.length,5)
   assert.equal(result(await call(c,'search_models',{query:'forest',max_triangles:200})).models[0].id,'pine')
   assert.equal(result(await call(c,'get_model_details',{id:'pine'})).triangles,164)
   assert.match(result(await call(c,'download_model',{id:'pine',format:'zip'})).url,/pine\.zip$/)
   assert.ok((await call(c,'get_model_details',{id:'nonexistent'})).isError)
+  const animals=result(await call(c,'search_models',{query:'animated',category:'Animals'}))
+  assert.ok(animals.total>=6)
+  assert.deepEqual(animals.models.find(m=>m.id==='fox').animations,['Idle','Walk','Run','Forage'])
 })
 for(const engine of ['Unity','Godot','Unreal','Blender']){
   test(engine+' scoped GLB import and overwrite protection',async t=>{
     const dir=await project(t,engine),c=await connect(t,dir,null,engine.toLowerCase())
-    assert.equal((await c.listTools()).tools.length,4)
+    assert.equal((await c.listTools()).tools.length,6)
     const run=id=>call(c,'import_model',{id})
     assert.ok((await run('../escape')).isError)
     const folder=join(dir,engine==='Unity'?'Assets/BigBug':'BigBug')
@@ -81,6 +84,29 @@ test('loopback HTTP MCP catalog',async t=>{
   t.after(()=>child.kill())
   const [line]=await once(child.stderr,'data')
   const c=await connect(t,null,new URL(line.toString().trim()))
-  assert.equal((await c.listTools()).tools.length,3)
+  assert.equal((await c.listTools()).tools.length,5)
   assert.ok(result(await call(c,'search_models')).total>=7)
+})
+
+test('read-only geometry preview returns a reproducible link',async t=>{
+  const c=await connect(t)
+  const r=result(await call(c,'optimize_model',{id:'fox',target_triangles:3296,smoothing:95}))
+  assert.equal(r.triangles,3296)
+  assert.equal(new URL(r.preview).searchParams.get('smooth'),'95')
+  assert.ok((await call(c,'optimize_model',{id:'fox',target_triangles:999999})).isError)
+})
+test('export edited GLBs and a repeatable LOD pack without modifying originals',async t=>{
+  const dir=await project(t),c=await connect(t,dir)
+  const args={id:'fox',target_triangles:824,save_to_project:true}
+  const glb=result(await call(c,'optimize_model',args))
+  assert.ok(glb.triangles<1648)
+  assert.equal((await readFile(join(dir,glb.path))).length,glb.bytes)
+  const pack=result(await call(c,'generate_lods',args))
+  assert.equal(pack.levels[0].triangles,glb.triangles)
+  assert.ok(pack.files.length>=3)
+  assert.equal((await readFile(join(dir,pack.archive))).toString('ascii',0,2),'PK')
+  const again=result(await call(c,'generate_lods',args))
+  assert.equal(again.files[0].status,'already present')
+  const up=result(await call(c,'import_model',{id:'fox',target_triangles:6592}))
+  assert.equal(up.triangles,6592)
 })

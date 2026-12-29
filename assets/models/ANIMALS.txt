@@ -1,0 +1,18 @@
+BigBug Games | Woodland animals
+
+Open a .blend file with Blender 4.5 LTS or newer. The .glb is the game-ready export.
+One skinned mesh, one vertex-color material, no texture files. Use a shader that
+multiplies base color by vertex color. Units are meters. Forward is -Y in Blender.
+
+Select the rig and switch to Pose Mode. In the Dope Sheet choose Action Editor
+and select Idle, Walk, Run or Forage. Each Action has a fake user so it remains
+in the file when inactive. Adjust the playback range to match the action:
+Idle 1–49, Walk 1–25, Run 1–17, Forage 1–65. The last pose repeats the first.
+All clips run in place at 24 fps. Animate world travel in your game.
+
+Select a bone, rotate it and insert rotation keys. Body controls vertical motion.
+Front and Hind chains use .L / .R pairs for mirrored editing. Tail, ears, neck
+and head are independent. Each mesh vertex belongs to a single bone.
+Use the Graph Editor to adjust timing and the vertex color attribute Coat to recolor.
+Export glTF 2.0, GLB, Animations enabled, mode Actions, without limiting playback range.
+To keep edits, save a new copy outside the incoming model folder.

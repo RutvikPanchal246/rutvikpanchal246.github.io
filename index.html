@@ -34,11 +34,34 @@
 <a href="assets/models/chest.glb" download aria-label="Download Treasure chest GLB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a></article><article class="prop fire">
 <button data-model="fire" aria-label="Preview Campfire in 3D"><span class="art"><img loading="lazy" src="assets/models/fire.webp" alt=""><b>Free</b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg></span>
 <strong>Campfire</strong><small>Camping · 826 tris</small></button>
-<a href="assets/models/fire.glb" download aria-label="Download Campfire GLB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a></article></div><a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>
+<a href="assets/models/fire.glb" download aria-label="Download Campfire GLB"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a></article></div><section class="wild" id="animals">
+<div><strong>FREE ANIMAL PACK</strong>
+<h2>Woodland animals</h2>
+<p>Six rigged animals for mobile games. Preview Idle, Walk, Run and Forage, then edit each Action in Blender.</p>
+<a class="btn primary" href="assets/models/woodland-animals.zip" download>Download all six ↓</a>
+<a class="btn" href="models.html?category=Animals#library">Preview animals →</a>
+<small>GLB + Blender 4.5 sources · 1,402–2,058 triangles per animal</small></div>
+<div class="wildart" aria-hidden="true"><img src="assets/models/deer.webp" alt=""><img src="assets/models/fox.webp" alt=""><img src="assets/models/rabbit.webp" alt=""></div></section><a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>
 <div class="heading"><h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 18l7-7 4 4 9-10m-7 0h7v7"/></svg>Trending games</h2><a href="trends.html">All charts <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div id="chart"></div><div class="heading"><h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>Game mechanics</h2><a href="mechanics.html">All breakdowns <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div id="studies"></div><dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
+<div class="workbench"><div class="visual">
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
-<div class="spec"><small>Drag to orbit · Scroll or pinch to zoom</small><h2 id="model-title"></h2><p></p>
-<a class="btn primary" download>Download GLB</a> <a class="btn" download>Full pack ZIP</a></div></dialog></main>
+<div class="viewtools"><button id="compare" aria-pressed="false" disabled>Show original</button><button id="wire" aria-pressed="false">Wireframe</button></div>
+<div id="motion" hidden><select aria-label="Animation clip"></select><button class="btn" type="button">Pause</button></div>
+<small>Drag to orbit · Scroll or pinch to zoom</small></div>
+<div class="spec"><h2 id="model-title"></h2><p></p>
+<fieldset id="tuning" disabled>
+<label for="budget">Target triangles <input type="number" step="1" id="budget"></label>
+<input id="density" type="range" aria-label="Triangle target" step="1">
+<div class="ratios"><button data-ratio=".25">25%</button><button data-ratio=".5">50%</button><button data-ratio="1">1×</button><button data-ratio="2">2×</button><button data-ratio="4">4×</button></div>
+<div id="surface" hidden><label for="rounding">Surface smoothing <output></output></label>
+<input type="range" id="rounding" min="0" max="100" step="5" value="80">
+<small>Subdivision adds faces. Smoothing rounds edges and can soften details.</small></div>
+</fieldset>
+<div id="actual" role="status"></div>
+<a class="btn primary" download>Download GLB</a>
+<button class="btn" id="lod" disabled>Download LOD pack</button>
+<small>Up to four standalone GLBs, starting at the selected detail. Counts can vary to preserve small parts.</small>
+<a class="sourcepack" download>Original pack ZIP</a></div></div></dialog></main>
 <footer><div class="wrap foot">
 <div><a class="brand" href="index.html"><img width="38" height="38" src="assets/bug.svg" alt="">BigBug<span>Games</span></a><small>© BigBug Games</small></div>
 <div><strong>Explore</strong><a href="index.html" class="active">Home</a><a href="trends.html" class="">Market trends</a><a href="models.html" class="">3D models</a><a href="mechanics.html" class="">Game mechanics</a><a href="ideas.html" class="">Idea generator</a><a href="studio.html" class="">Our apps</a><a href="connect.html">Connect AI</a></div>

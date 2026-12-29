@@ -39,7 +39,7 @@ def build():
     server = Path('connectors/server')
     for name in ('package.json', 'package-lock.json', 'server.mjs', 'README.md', 'test.mjs'):
         files.append((name, server/name))
-    files.extend([('models/library.json', manifest), ('models/LICENSE.txt', assets/'LICENSE.txt')])
+    files.extend([('models/optimizer.mjs',Path('assets/optimizer.mjs')),('models/library.json', manifest), ('models/LICENSE.txt', assets/'LICENSE.txt')])
     archive('bigbug-mcp', files)
     for engine in ('unity', 'godot', 'unreal', 'blender'):
         root = Path('connectors') / engine

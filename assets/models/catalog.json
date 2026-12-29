@@ -47,5 +47,167 @@
     "category": "Scenes",
     "triangles": 7646,
     "zip": true
+  },
+  {
+    "id": "fox",
+    "name": "Red fox",
+    "category": "Animals",
+    "triangles": 1648,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
+  },
+  {
+    "id": "bear",
+    "name": "Brown bear",
+    "category": "Animals",
+    "triangles": 1666,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
+  },
+  {
+    "id": "rabbit",
+    "name": "Wild rabbit",
+    "category": "Animals",
+    "triangles": 1402,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
+  },
+  {
+    "id": "deer",
+    "name": "Woodland stag",
+    "category": "Animals",
+    "triangles": 2058,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
+  },
+  {
+    "id": "raccoon",
+    "name": "Raccoon",
+    "category": "Animals",
+    "triangles": 1704,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
+  },
+  {
+    "id": "boar",
+    "name": "Wild boar",
+    "category": "Animals",
+    "triangles": 1626,
+    "zip": true,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ],
+    "tags": [
+      "animal",
+      "wildlife",
+      "forest",
+      "animated",
+      "rigged",
+      "mobile",
+      "blender",
+      "low poly",
+      "Idle",
+      "Walk",
+      "Run",
+      "Forage"
+    ]
   }
 ]

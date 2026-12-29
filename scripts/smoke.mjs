@@ -41,12 +41,31 @@ await page.click('.island')
 await page.waitForFunction(()=>document.querySelector('.stage span').textContent==='')
 await page.click('.close')
 await go('models')
+await page.locator('.wild').screenshot({path:'/tmp/bbpack.png'})
+const packDownload=page.waitForEvent('download')
+await page.click('.wild a[download]')
+assert.equal((await packDownload).suggestedFilename(),'woodland-animals.zip')
+await page.click('.wild a:not([download])')
+await page.waitForFunction(()=>document.querySelector('#library select').value==='Animals')
+assert.equal(await page.locator('.prop:visible').count(),6)
+await page.selectOption('#library select','')
 await page.fill('input','lantern')
 assert.equal(await page.locator('.prop:visible').count(),1)
 await page.fill('input','')
 for(const btn of await page.locator('.prop button').all()){
  await btn.click()
  await page.waitForFunction(()=>document.querySelector('.stage span').textContent==='')
+ if(await page.locator('#motion').isVisible()){
+  assert.equal(await page.locator('#motion option').count(),4)
+  for(const clip of ['Walk','Run','Forage','Idle']){
+   await page.selectOption('#motion select',clip)
+   await page.click('#motion button')
+   assert.equal(await page.locator('#motion button').textContent(),'Play')
+  }
+  if(await btn.getAttribute('data-model')==='fox'){
+   await page.locator('dialog').screenshot({path:'/tmp/bbfox.png'})
+  }
+ }
  await page.click('.reset')
  const downloaded=page.waitForEvent('download')
  await page.click('.spec a:first-of-type')
