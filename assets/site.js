@@ -1,3 +1,5 @@
+import {signedIn,requestLogin,privateFile} from './auth.js'
+import {mediaLinks} from './media.js'
 const $=s=>document.querySelector(s)
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const read=path=>fetch('assets/'+path+'.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
@@ -60,6 +62,9 @@ if(kits){
   for(const button of kits.querySelectorAll('[data-preview]')){
     const preview=document.getElementById(button.dataset.preview)
     button.onclick=()=>preview.showModal()
+    const project=new URLSearchParams(location.search).get('project')
+    if(project&&button.dataset.preview==='project-'+project)preview.showModal()
+    preview.onclose=()=>preview.querySelector('video')?.pause()
     preview.onclick=event=>{
       if(event.target!==preview)return
       const {left,right,top,bottom}=preview.getBoundingClientRect()
@@ -109,15 +114,21 @@ if(dialog){
     const id=button.dataset.model,token=++session
     const model=(await catalog).find(m=>m.id===id)
     $('.spec h2').textContent=model.name
+    $('.spec .summary').textContent=model.description||''
+    $('.spec .extras').replaceChildren()
+    mediaLinks($('.spec .extras'),model)
     $('.spec p').textContent=model.category+' · '+model.triangles.toLocaleString()+' triangles'
     const [glb,zip]=dialog.querySelectorAll('a')
-    glb.href='assets/models/'+id+'.glb'
+    for(const [link,ext] of [[glb,'glb'],[zip,'zip']]){
+      link.dataset.asset='models/'+id+'.'+ext
+      link.href='login.html?asset='+link.dataset.asset
+    }
     motion.hidden=true
     wire.disabled=true
     setWire(false)
-    zip.textContent=model.animations?'Original Blender + GLB ZIP':'Original pack ZIP'
+    zip.textContent='Download source ZIP'
     zip.hidden=!model.zip
-    zip.href='assets/models/'+id+'.zip'
+
     const canvas=document.createElement('canvas')
     canvas.setAttribute('aria-label',model.name+' interactive 3D preview')
     $('.stage canvas').replaceWith(canvas)
@@ -125,9 +136,14 @@ if(dialog){
     status.textContent='Loading 3D…'
     dialog.showModal()
     try{
+      if(!await signedIn())throw Error('guest')
       const {show}=await import('./viewer.js')
-      if(token!==session)return
-      const next=await show(canvas,id)
+      const source=URL.createObjectURL(await privateFile(glb.dataset.asset))
+      let next
+      try{
+        if(token!==session)return
+        next=await show(canvas,id,source)
+      }finally{URL.revokeObjectURL(source)}
       if(token!==session)return next.dispose()
       viewer=next
       wire.disabled=false
@@ -139,10 +155,10 @@ if(dialog){
         viewer.select(clip.value)
         setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches)
       }
-    }catch{
+    }catch(error){
       if(token===session){
         canvas.style.background='center / contain no-repeat url("assets/models/'+id+'.webp")'
-        status.textContent='Static preview · 3D unavailable'
+        status.textContent=error.message==='guest'?'Sign in for interactive 3D':'Static preview · 3D unavailable'
       }
     }
   })
@@ -233,7 +249,8 @@ function charts(data){
       const button=document.createElement('button')
       button.className='btn export'
       button.textContent='Download chart CSV'
-      button.onclick=()=>{
+      button.onclick=async()=>{
+        if(!await signedIn())return requestLogin()
         const rows=[['Date (UTC)','Platform','Rank','Title','Listing URL']]
         for(const d of week?available:[day]){
           data[d][platform].forEach(([name,url],i)=>rows.push([d,platform,rankAt(data[d][platform],i),name,url]))

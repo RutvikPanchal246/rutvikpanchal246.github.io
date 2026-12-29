@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {AnimationMixer,Box3,Vector3} from 'three'
 const models=JSON.parse(fs.readFileSync('assets/models/catalog.json'))
 for(const {id,animations,triangles} of models.filter(m=>m.animations)){
- const glb=fs.readFileSync('assets/models/'+id+'.glb')
+ const glb=fs.readFileSync('.private/models/'+id+'.glb')
  const {issues}=await validator.validateBytes(glb)
  assert.equal(issues.numErrors+issues.numWarnings,0,JSON.stringify(issues))
  const asset=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'')

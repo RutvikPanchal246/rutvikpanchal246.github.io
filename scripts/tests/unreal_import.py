@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 with TemporaryDirectory() as tmp:
     root = Path(tmp).resolve()
-    with ZipFile("assets/connect/bigbug-unreal.zip") as package:
+    with ZipFile(".private/connect/bigbug-unreal.zip") as package:
         package.extractall(root)
     plugin = root / "BigBugAssets"
     descriptor = json.loads((plugin / "BigBugAssets.uplugin").read_text())
@@ -21,7 +21,7 @@ with TemporaryDirectory() as tmp:
     inbox = root / 'BigBug'
     inbox.mkdir()
     for name in ['pine', 'tent', 'fire', 'unexpected file']:
-        shutil.copyfile('assets/models/pine.glb', inbox / (name + '.glb'))
+        shutil.copyfile('.private/models/pine.glb', inbox / (name + '.glb'))
     (inbox / 'redirect.glb').symlink_to(inbox / 'pine.glb')
     unreal = MagicMock()
     unreal.Paths.convert_relative_path_to_full.return_value = tmp

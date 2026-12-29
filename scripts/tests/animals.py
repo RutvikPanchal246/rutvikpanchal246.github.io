@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 with TemporaryDirectory() as tmp:
-    with ZipFile('assets/models/woodland-animals.zip') as source:
+    with ZipFile('.private/models/woodland-animals.zip') as source:
         source.extractall(tmp)
     files=list(Path(tmp).glob('*.blend'))
     assert len(files)==6

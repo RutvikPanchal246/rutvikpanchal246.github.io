@@ -1,0 +1,101 @@
+import {chromium} from 'playwright'
+import {spawn,execFileSync} from 'node:child_process'
+import fs from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+
+const root=fs.mkdtempSync(join(tmpdir(),'bigbug-test-'))
+for(const name of ['scripts','apps','assets','connectors','.private','catalog.json','socials.json']){
+  fs.cpSync(name,join(root,name),{recursive:true,filter:path=>!path.endsWith('node_modules')})
+}
+fs.symlinkSync(process.cwd()+'/node_modules',root+'/node_modules','dir')
+const build=(...args)=>execFileSync('python3',['-B',...args],{cwd:root})
+build('scripts/build.py')
+build('-c',`from zipfile import ZipFile
+with ZipFile('source.zip','w') as z:
+ z.writestr('Assets/Test.cs','// fixture')
+ z.writestr('ProjectSettings/ProjectVersion.txt','m_EditorVersion: 6000.0.1f1')
+with ZipFile('game.zip','w') as z: z.writestr('Example/index.html','<h1>Test build</h1>')
+with ZipFile('bad.zip','w') as z: z.writestr('../index.html','x')`)
+const editor='http://127.0.0.1:18110',preview='http://127.0.0.1:18109'
+const server=spawn('python3',['-B','scripts/dashboard/server.py'],{cwd:root,env:{...process.env,DASHBOARD_PORT:'18110',PREVIEW_PORT:'18109'}})
+server.stderr.pipe(process.stderr)
+let browser
+try{
+ await once(server.stdout,'data')
+ browser=await chromium.launch({channel:'chrome'})
+ const page=await browser.newPage()
+ page.setDefaultTimeout(9000)
+ page.on('pageerror',console.error)
+ await page.goto(editor)
+ await page.waitForSelector('.empty')
+ await page.screenshot({path:tmpdir()+'/bigbug-admin.png'})
+ const fill=(name,value)=>page.fill('[name="'+name+'"]',value)
+ const upload=(name,file)=>page.setInputFiles('[name="'+name+'"]',join(root,file))
+ async function save(){
+   await page.click('form .primary')
+   await page.waitForFunction(()=>!document.querySelector('dialog').open||!document.querySelector('form .primary').disabled)
+   assert.equal(await page.locator('[role=alert]').textContent(),'')
+ }
+ await page.click('#add')
+ await fill('name','Test run')
+ await fill('unity','6000.0.1f1')
+ await page.check('[value=Android]')
+ await fill('description','Jump and run')
+ await upload('source','source.zip')
+ await upload('web','bad.zip')
+ await page.check('[name=trusted]')
+ await page.click('form .primary')
+ await page.waitForFunction(()=>!document.querySelector('form .primary').disabled)
+ assert.match(await page.locator('[role=alert]').textContent(),/Unsafe/)
+ assert.equal(fs.readFileSync(root+'/assets/templates/catalog.json','utf8').trim(),'[]')
+ await upload('web','game.zip')
+ if(process.env.TEST_VIDEO)await page.setInputFiles('[name=video]',process.env.TEST_VIDEO)
+ await save()
+ const site=await browser.newPage()
+ await site.goto(preview+'/templates.html?project=test-run')
+ await site.waitForSelector('.project[open]')
+ assert.match(await site.locator('.project').innerText(),/Android/)
+ if(process.env.TEST_VIDEO)await site.waitForSelector('video')
+ assert.equal((await site.request.get(preview+'/assets/uploads/templates/test-run/game/index.html')).status(),200)
+ await site.click('.project [data-asset]')
+ await site.waitForURL(url=>url.pathname==='/login.html'&&url.searchParams.get('asset')==='templates/test-run.zip')
+ await page.click('[data-kind=models]')
+ await page.click('#add')
+ await fill('name','Sample tree')
+ await fill('category','Nature')
+ await upload('glb','.private/models/pine.glb')
+ await upload('cover','assets/models/pine.webp')
+ await save()
+ assert.match(await page.locator('#list').innerText(),/Sample tree/)
+ await page.click('[data-kind=mechanics]')
+ await page.click('#add')
+ for(const field of ['name','game','action','before','after','lesson','title','goal','rule','constraint','start','first','second'])await fill(field,'Sample '+field)
+ await save()
+ await site.goto(preview+'/mechanics.html?study=sample-name')
+ await site.click('#study-sample-name button')
+ assert.match(await site.locator('#study-sample-name').innerText(),/Sample after/)
+ await page.fill('#search','sample name')
+ await page.click('.row button')
+ await fill('lesson','Updated text')
+ await save()
+ assert.equal(JSON.parse(fs.readFileSync(root+'/assets/mechanics.json')).at(-1).lesson,'Updated text')
+ await page.setViewportSize({width:360,height:780})
+ await page.fill('#search','sample name')
+ await page.click('.row button')
+ assert.ok(await page.evaluate(()=>document.querySelector('dialog').scrollWidth<=innerWidth))
+ page.once('dialog',dialog=>dialog.accept())
+ await page.click('#remove')
+ await page.waitForSelector('dialog',{state:'hidden'})
+ assert.equal(JSON.parse(fs.readFileSync(root+'/assets/mechanics.json')).length,JSON.parse(fs.readFileSync('assets/mechanics.json')).length)
+ fs.renameSync(root+'/.private',root+'/backup')
+ build('scripts/build.py')
+ build('scripts/check.py')
+ console.log('Dashboard, public build, media, removal and rollback checks passed')
+}finally{
+ await browser?.close()
+ server.kill()
+ fs.rmSync(root,{recursive:true,force:true})
+}

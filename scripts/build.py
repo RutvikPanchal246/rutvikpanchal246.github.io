@@ -1,13 +1,17 @@
 """Render the static site from the last successful catalog sync."""
 import json
+import re
 from html import escape as e
 from pathlib import Path
 from urllib.parse import urlparse
 from sync import CATALOG
 from covers import cover
 from connectors import build as package_connectors
+from downloads import manifest
 
-package_connectors()
+if Path('.private/models').exists():
+    package_connectors()
+    manifest()
 
 BASE = "https://rutvikpanchal246.github.io/"
 EMAIL = "hello.bigbug.games@gmail.com"
@@ -15,13 +19,21 @@ items = json.loads(CATALOG.read_text())
 PRIVACY = "https://sites.google.com/view/bigbug-games-privacy/home"
 TERMS = "https://sites.google.com/view/bigbug-games-terms-condition/home"
 profiles = json.loads(Path("socials.json").read_text())
+social_marks = {
+    'Instagram': '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.5" r="1.2"/>',
+    'X (Twitter)': '<path fill-rule="evenodd" d="M2 2h6.2l5.2 7L19.5 2H22l-7.45 8.55L22.8 22h-6.25l-5.8-7.9L3.9 22H1.4l8.2-9.45ZM5.3 3.7l12.1 16.6h2.05L7.35 3.7Z"/>',
+    'LinkedIn': '<rect x="2" y="2" width="20" height="20" rx="2"/><path fill="white" d="M5 9h3v10H5zm5 0h3v1.35C14 8 19 8 19 13v6h-3v-5.5c0-2.6-3-2.6-3 0V19h-3Z"/><circle fill="white" cx="6.5" cy="6" r="1.65"/>',
+    'YouTube': '<path fill-rule="evenodd" d="M12 4C2 4 1 4 1 12s1 8 11 8 11 0 11-8S22 4 12 4Zm-2.3 4.4v7.2L16 12Z"/>'
+}
 links = []
 for label, url in profiles.items():
     if url:
         if urlparse(url).scheme != "https" or not urlparse(url).hostname:
             raise ValueError(label)
-        links.append(f'<a href="{e(url)}">{e(label)}</a>')
-social = '<div><strong>Follow us</strong>' + ''.join(links) + '</div>' if links else ''
+        mark = social_marks.get(label)
+        glyph = f'<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{mark}</svg>' if mark else ''
+        links.append(f'<a href="{e(url)}">{glyph}{e(label)}</a>')
+social = '<div class="social"><strong>Follow us</strong>' + ''.join(links) + '</div>' if links else ''
 play = """<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true">
 <path fill="#40bcff" d="M1 1L13 13 1 25Z"/><path fill="#ffca28" d="M13 13L17 9 24 13 17 17Z"/>
 <path fill="#00dc87" d="M1 1L17 9 13 13Z"/><path fill="#ff4059" d="M1 25L17 17 13 13Z"/></svg>"""
@@ -45,9 +57,11 @@ def icon(key):
 def render(file, title, description, content):
     root = '../' if '/' in file else ''
     menu = ''.join(f'<a href="{root}{key}.html" class="{ "active" if file==key+".html" else ""}">{name}</a>' for key,name in nav)
-    logo = f'<a class="brand" href="{root}index.html"><img width="40" height="40" src="{root}assets/icon.png" alt="">BigBug Games</a>'
+    logo = f'<a class="brand" href="{root}index.html"><img width="195" height="128" src="{root}assets/logo.webp" alt="BigBug Games"></a>'
     url = BASE + (file if file != 'index.html' else '')
     pages.append(url)
+    content = re.sub(r'href="assets/((?:models|templates|connect)/[a-z0-9-]+\.(?:zip|glb))"',
+                     r'href="login.html?asset=\1" data-asset="\1"',content)
     Path(file).write_text(f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -65,11 +79,11 @@ def render(file, title, description, content):
 <link rel="stylesheet" href="{root}assets/style.css">
 <script type="module" src="{root}assets/site.js"></script>
 </head><body>
-<header class="wrap bar">{logo}<nav id="navigation" aria-label="Main"><a class="mobile-home" href="{root}index.html">Home</a>{menu}</nav><a class="btn contact" href="{root}connect.html">{icon('cube')} Connect AI</a><button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button></header>
+<header class="wrap bar">{logo}<nav id="navigation" aria-label="Main"><a class="mobile-home" href="{root}index.html">Home</a>{menu}</nav><a class="btn primary account" href="{root}login.html">Sign in</a><button class="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button></header>
 <main class="wrap">{content}</main>
 <footer><div class="wrap foot">
 <div>{logo}<small>© BigBug Games</small></div>
-<div><strong>Explore</strong>{menu}<a href="{root}connect.html">Connect AI</a></div>
+<div><strong>Explore</strong>{menu}</div>
 <div><strong>Studio</strong><a href="{root}studio.html#about">About us</a><a href="{root}studio.html#contact">Contact us</a><a href="{PRIVACY}">Privacy Policy</a><a href="{TERMS}">Terms &amp; Conditions</a></div>
 {social}
 </div></footer>
@@ -83,10 +97,10 @@ def cards(entries):
         key = item['id']
         name = e(item['name'])
         badge = f"{len(item['animations'])} clips" if item.get('animations') else 'Free'
-        result += f"""<article class="prop {key}">
+        result += f"""<article class="prop model-{key}">
 <button data-model="{key}" aria-label="Preview {name} in 3D"><span class="art"><img loading="lazy" src="assets/models/{key}.webp" alt=""><b>{badge}</b>{icon('cube')}</span>
 <strong>{name}</strong><small>{e(item['category'])} · {item['triangles']:,} tris</small></button>
-<a href="assets/models/{key}.glb" download aria-label="Download {name} GLB">{icon('download')}</a></article>"""
+<a href="assets/models/{key}.glb" aria-label="Download {name} GLB">{icon('download')}</a></article>"""
     return '<div class="props">'+result+'</div>'
 
 
@@ -94,8 +108,8 @@ def heading(key,title,page,label):
     return f'<div class="heading"><h2>{icon(key)}{title}</h2><a href="{page}.html">{label} {icon("arrow")}</a></div>'
 
 
+render('login.html','Sign in','Sign in with Google to download BigBug Games assets.',Path('scripts/login.html').read_text())
 render('connect.html', 'Connect AI to Unity, Godot, Unreal Engine and Blender', 'Install BigBug Asset MCP for Claude, ChatGPT and Codex.', Path('scripts/connect.html').read_text())
-connect = '<a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>'
 viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
 <div class="workbench"><div class="visual">
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
@@ -103,8 +117,8 @@ viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="clo
 <div id="motion" hidden><select aria-label="Animation clip"></select><button class="btn" type="button">Pause</button></div>
 <small>Drag to orbit · Scroll or pinch to zoom</small></div>
 <div class="spec"><h2 id="model-title"></h2><p></p>
-<a class="btn primary" download>Download GLB</a>
-<a class="sourcepack" download>Original pack ZIP</a></div></div></dialog>"""
+<a class="btn primary">Download GLB</a>
+<a class="sourcepack">Original pack ZIP</a><p class="summary"></p><div class="extras"></div></div></div></dialog>"""
 chart = '<div id="chart"></div>'
 preview = heading('trend','Trending games','trends','All charts') + chart
 mechanics = heading('layers','Game mechanics','mechanics','All breakdowns') + '<div id="studies"></div>'
@@ -112,7 +126,7 @@ pack = """<section class="wild" id="animals">
 <div><strong>FREE ANIMAL PACK</strong>
 <h2>Woodland animals</h2>
 <p>Six rigged animals for mobile games. Preview Idle, Walk, Run and Forage, then edit each Action in Blender.</p>
-<a class="btn primary" href="assets/models/woodland-animals.zip" download>Download all six ↓</a>
+<a class="btn primary" href="assets/models/woodland-animals.zip">Download all six ↓</a>
 <a class="btn" href="models.html?category=Animals#library">Preview animals →</a>
 <small>GLB + Blender 4.5 sources · 1,402–2,058 triangles per animal</small></div>
 <div class="wildart" aria-hidden="true"><img src="assets/models/deer.webp" alt=""><img src="assets/models/fox.webp" alt=""><img src="assets/models/rabbit.webp" alt=""></div></section>"""
@@ -130,10 +144,20 @@ def lineup(home=False):
     if templates:
         for t in templates:
             name = e(t['name'])
-            cards.append(f"""<li><a class="kit ready" download href="assets/templates/{e(t['id'])}.zip">
+            key = t['id']
+            image = e(t.get('icon','assets/icon.png'))
+            platforms = e(' · '.join(t.get('platforms', [])))
+            video = f'<video controls playsinline preload="none" src="{e(t["video"])}"></video>' if t.get('video') else ''
+            demo = f'<a class="btn" href="{e(t["play"])}" target="_blank" rel="noopener noreferrer">Play in browser ↗</a>' if t.get('play') else ''
+            cards.append(f"""<li><button class="kit ready" data-preview="project-{key}" aria-haspopup="dialog">
                 <small>{e(t['engine'])}</small><strong>{name}</strong>
-                <img src="{e(t.get('icon','assets/icon.png'))}" alt=""><span>{e(t['description'])}</span>
-                <b>Download ZIP ↓</b></a></li>""")
+                <img src="{image}" alt=""><span>{platforms}</span>
+                <b>View project →</b></button></li>""")
+            previews.append(f"""<dialog id="project-{key}" class="brief project" aria-labelledby="title-{key}">
+                <form method="dialog"><button aria-label="Close preview">×</button></form>
+                <small>{e(t['engine'])}</small><h2 id="title-{key}">{name}</h2>
+                <p>{e(t['description'])}</p><strong>{platforms}</strong>{video}
+                <div><a class="btn primary" href="assets/templates/{key}.zip">Download ZIP ↓</a>{demo}</div></dialog>""")
     else:
         for key,name,genre,description,game in concepts:
             cards.append(f"""<li><button class="kit {key}" data-preview="{key}" aria-haspopup="dialog">
@@ -161,10 +185,10 @@ render('index.html','Game development resources','Discover game templates, marke
 </section>
 {lineup(True)}
 <section class="feature"><div><small>3D model library</small><h2>Build a world, one prop at a time.</h2>
-<p>Rotate a campsite, inspect its meshes, then download the pieces for your own scene.</p>
+<p>Preview the campsite. Sign in to explore it in 3D and download the pieces for your own scene.</p>
 <a class="btn primary" href="models.html">Explore all models {icon('arrow')}</a></div>
 <button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite"><span>{icon('cube')} View in 3D</span></button></section>
-{cards(models[:4])}{connect}
+{cards(models[:4])}
 {mechanics}{preview}{viewer}""")
 
 render('templates.html','Game templates','Explore starter projects and game template concepts.',f"""
@@ -176,11 +200,11 @@ render('templates.html','Game templates','Explore starter projects and game temp
 <a class="btn primary" href="mailto:{EMAIL}?subject=Game%20template%20request">Request a template {icon('arrow')}</a></div>
 <img src="assets/models/chest.webp" alt=""></section>""")
 render('models.html','Free 3D models','Download animated animals with editable Blender files and static game props.',f"""
-<div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom, play its animations and download it. The woodland collection is free for personal and commercial projects.</p></div>
+<div class="intro"><h1>Free 3D models</h1><p>Browse previews freely. Sign in to rotate models, play animations and download files. The woodland collection is free for personal and commercial projects.</p></div>
 {pack}<div class="filters" id="library"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
 {cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
 <details><summary>How to edit animal animations in Blender</summary><p>Extract the ZIP and open an animal’s .blend file in Blender 4.5 LTS or newer. Select its rig and switch to Pose Mode. In the Dope Sheet, choose Action Editor and select Idle, Walk, Run or Forage. Rotate a named bone and insert rotation keys. Save a copy, then export a GLB with Animations enabled and the animation mode set to Actions.</p><p>The four loops run in place at 24 fps. Drive travel in your game. Each animal uses one mesh, one material and vertex colors. Use a shader that reads vertex colors. No texture images or collision shapes are included.</p><a href="assets/models/ANIMALS.txt">Read the rig and timing guide</a></details>
-{connect}<details><summary>Importing static props into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The static props use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
+<details><summary>Importing static props into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The static props use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
 {viewer}""")
 render('trends.html','Game market trends','Seven days of mobile, Steam and browser game rankings.',"""
 <div class="intro"><h1>Game market trends</h1><p>Explore up to 100 games per platform. Compare daily ranks and spot new entries across the last seven days.</p></div>

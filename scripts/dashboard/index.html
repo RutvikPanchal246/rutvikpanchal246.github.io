@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content studio · BigBug Games</title>
+<link rel="stylesheet" href="/editor.css">
+<script type="module" src="/editor.js"></script>
+</head>
+<body>
+<header><div><img alt="BigBug Games" width="82"><strong>Content studio</strong></div><a id="preview" target="_blank" rel="noopener">Preview website ↗</a></header>
+<main>
+<nav aria-label="Catalog"><button data-kind="templates">Game templates</button><button data-kind="models">3D models</button><button data-kind="mechanics">Mechanics</button></nav>
+<div class="heading"><div><h1>Game templates</h1><p id="intro"></p></div><button id="add" class="primary">+ New template</button></div>
+<div id="message" role="status"></div>
+<section class="library">
+<input type="search" id="search" placeholder="Search this collection" aria-label="Search collection">
+<div id="list"></div>
+</section>
+<aside><div><strong>Local workspace</strong><p>Save to rebuild the preview. Sync private files before pushing the website to GitHub.</p><p id="connection"></p></div><button id="sync">Sync private files</button></aside>
+</main>
+<dialog aria-labelledby="title"><form>
+<div class="heading"><h2 id="title"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<div id="fields"></div>
+<div class="bar"><button id="remove" type="button">Remove</button><span role="alert"></span><button class="primary">Save changes</button></div>
+</form></dialog>
+</body></html>

@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 
 assets = Path('assets/models')
-out = Path('assets/connect')
+out = Path('.private/connect')
 tags = {
     'pine': 'tree evergreen forest woodland',
     'tent': 'shelter canvas camp outdoor',
@@ -24,12 +24,12 @@ def archive(name, entries):
 
 
 def build():
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True,exist_ok=True)
     models = json.loads((assets / 'catalog.json').read_text())
     files = []
     for item in models:
         key = item['id']
-        path = assets / (key + '.glb')
+        path = Path('.private/models') / (key + '.glb')
         data = path.read_bytes()
         item.update(bytes=len(data), sha256=sha256(data).hexdigest())
         item.setdefault('tags', ('low poly ' + tags[key]).split() if key in tags else [])

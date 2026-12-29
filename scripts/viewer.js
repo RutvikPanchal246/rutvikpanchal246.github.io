@@ -2,14 +2,14 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 
-export async function show(canvas,id) {
+export async function show(canvas,id,source) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(30,1,.01,1000)
   const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
-  const {scene:model,animations}=await new GLTFLoader().loadAsync('assets/models/'+id+'.glb')
+  const {scene:model,animations}=await new GLTFLoader().loadAsync(source)
   const meshes=[]
   model.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;meshes.push(m)}})
   const bounds=new T.Box3().setFromObject(model)

@@ -9,7 +9,8 @@ import zipfile
 import bpy
 from mathutils import Vector, Quaternion
 
-DEST = Path('assets/models').resolve()
+PUBLIC = Path('assets/models').resolve()
+DEST = Path('.private/models').resolve()
 # Body height, rump width, half length, chest depth, head radius, overall scale, coat colors.
 SPECIES = {
     'fox':     (.76,.27,.57,.30,.34,.68,'E86623','FFF0CD','462E35'),
@@ -310,7 +311,7 @@ def animal(kind, out):
 
 
 if __name__=='__main__':
-    manifest=DEST/'catalog.json'
+    manifest=PUBLIC/'catalog.json'
     old=[m for m in json.loads(manifest.read_text()) if m['id'] not in SPECIES]
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
@@ -318,7 +319,7 @@ if __name__=='__main__':
         with zipfile.ZipFile(DEST/'woodland-animals.zip','w',zipfile.ZIP_DEFLATED) as pack:
             for key in SPECIES:
                 with zipfile.ZipFile(DEST/(key+'.zip'),'w',zipfile.ZIP_DEFLATED) as single:
-                    for file in (folder/(key+'.blend'),DEST/(key+'.glb'),DEST/'LICENSE.txt',DEST/'ANIMALS.txt'):
+                    for file in (folder/(key+'.blend'),DEST/(key+'.glb'),PUBLIC/'LICENSE.txt',PUBLIC/'ANIMALS.txt'):
                         single.write(file,file.name)
                         if file.suffix!='.txt' or key=='fox':
                             pack.write(file,file.name)

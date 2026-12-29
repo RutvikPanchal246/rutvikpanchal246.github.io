@@ -2,7 +2,7 @@
 <div><strong>BIGBUG ASSET MCP &nbsp; / &nbsp; v1.3</strong>
 <h1>From prompt to project.</h1>
 <p>Find a model in Claude, ChatGPT or Codex and import it into Unity, Godot, Unreal Engine or Blender. Your assistant can add assets to the project you choose. You decide where to place them.</p>
-<a href="assets/connect/bigbug-mcp.zip" download class="btn primary">Download MCP server ↓</a>
+<a href="assets/connect/bigbug-mcp.zip" class="btn primary">Download MCP server ↓</a>
 <a href="models.html">Browse models →</a></div>
 <img src="assets/models/chest.webp" alt="">
 </section>
@@ -18,21 +18,21 @@
 <div class="tabs" id="engine"><button data-choice="unity">Unity</button><button data-choice="godot">Godot</button><button data-choice="unreal">Unreal Engine</button><button data-choice="blender">Blender</button><button data-choice="browse">Browse only</button></div>
 <div data-engine="unity">
 <p>For Unity 2022.3 or later, extract the plugin outside Assets. In Package Manager choose <strong>Install package from disk</strong> (or Add package from disk) and select its package.json. The package requests glTFast 6.18.0 for GLB import.</p>
-<a class="btn" download href="assets/connect/bigbug-unity.zip">Download Unity plugin ↓</a>
+<a class="btn" href="assets/connect/bigbug-unity.zip">Download Unity plugin ↓</a>
 </div>
 <div data-engine="godot">
 <p>For Godot 4.3 or later, extract the ZIP at the project root so addons/bigbug sits beside project.godot. Enable <strong>BigBug Assets</strong> under Project Settings → Plugins.</p>
-<a class="btn" download href="assets/connect/bigbug-godot.zip">Download Godot plugin ↓</a>
+<a class="btn" href="assets/connect/bigbug-godot.zip">Download Godot plugin ↓</a>
 </div>
 <div data-engine="unreal">
 <p>For Unreal Engine 5.4 or later, close the editor. Extract the ZIP into your project’s <strong>Plugins</strong> folder. Create the folder beside your .uproject if necessary. Check that the plugin descriptor is at <strong>Plugins/BigBugAssets/BigBugAssets.uplugin</strong>.</p>
 <p>Reopen your project. Under Edit → Plugins enable <strong>BigBug Assets</strong>, Python Editor Script Plugin and Editor Scripting Utilities. Make sure Interchange supports glTF import, then restart the editor. Look for <strong>BigBug: Import New Models</strong> in Tools.</p>
-<a class="btn" download href="assets/connect/bigbug-unreal.zip">Download Unreal Engine plugin ↓</a>
+<a class="btn" href="assets/connect/bigbug-unreal.zip">Download Unreal Engine plugin ↓</a>
 </div>
 <div data-engine="blender">
 <p>In Blender 4.2 or later, open <strong>Edit → Preferences → Add-ons</strong>. Open the menu at the top right, choose <strong>Install from Disk</strong> and select the ZIP without extracting it. Enable BigBug Assets and make sure the glTF 2.0 importer is available.</p>
 <p>Save a .blend file in a dedicated project folder. In the 3D Viewport press <strong>N</strong> and open the BigBug tab. All .blend files in that folder share the same model inbox.</p>
-<a class="btn" download href="assets/connect/bigbug-blender.zip">Download Blender add-on ↓</a>
+<a class="btn" href="assets/connect/bigbug-blender.zip">Download Blender add-on ↓</a>
 </div>
 <div data-engine="browse"><p>Search the catalog and get download links without enabling project writes. No engine plugin is needed.</p></div>
 </section>

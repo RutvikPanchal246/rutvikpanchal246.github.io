@@ -1,0 +1,98 @@
+{
+  "connect/bigbug-blender.zip": [
+    "9fc349a57a420c76e300625b971f43546f24e573c4fd9c8ea4a04cc766ac97d8"
+  ],
+  "connect/bigbug-godot.zip": [
+    "9988d1dc5549f4af4ea73fe76e641aaf817177d90c38bf25111e43bd6dcdfaac"
+  ],
+  "connect/bigbug-mcp.zip": [
+    "54c372cf8aee77c911bfa53f1e897321805d6f94304c7d0d9499e26e928c40d1"
+  ],
+  "connect/bigbug-unity.zip": [
+    "d96f2c52654d027c82dca82a1a78d499e6349d0e6266ffe1c67de44e76d364ff"
+  ],
+  "connect/bigbug-unreal.zip": [
+    "e957662d93bc8a637de61a87c1e4ed98815c525b4b0360961b938bf3c806d245"
+  ],
+  "models/bear.glb": [
+    "603d85c14fef7dd361429a7fcb07755e4b15fe8008c701184157f6abb7dd65a2"
+  ],
+  "models/bear.zip": [
+    "8dafd5a05c8792fb3340da3f859dfd309cb0a54354432de49613621933ff7797"
+  ],
+  "models/boar.glb": [
+    "afbe7e6f5c7324b4f795b7223119fa8f7bebea0eb979eb6d447e6bb237a5fee6"
+  ],
+  "models/boar.zip": [
+    "6c7e475084d05454bd361cda0ab8721fdccda6c8ad10567db7cdb889f0da18b7"
+  ],
+  "models/chest.glb": [
+    "a7ea006216faec2dbcd5d6b5df1fe660b67088b8494a3a3afb8427c8f339a02f"
+  ],
+  "models/chest.zip": [
+    "8b834c8e3647deb770f3540d5e6906301762db35cf97a5db0c477260d3785e0c"
+  ],
+  "models/deer.glb": [
+    "f4c4503538ebf9ad177f4c4ad22d4106016705476c8b3501ded5de83d07d2469"
+  ],
+  "models/deer.zip": [
+    "330ac59a2c8fd3394358433963400675758b9112741c8d80f35cfa310ae555eb"
+  ],
+  "models/fire.glb": [
+    "19013197388748903c360199785f64ea54c29f7dfebb01653f2987f23b2d0442"
+  ],
+  "models/fire.zip": [
+    "ff1f7dd82d2af2b179835984e02bf8db6b45199019a8f3ba6a2b260d9aff9044"
+  ],
+  "models/fox.glb": [
+    "3cf1258335f683369c8427020baf5fe21866a91290b44e7830af77b1c1391e13"
+  ],
+  "models/fox.zip": [
+    "57dde48c9940b2e2c9fd5f80060b301529cfc90e901262d9112a3a6455591c10"
+  ],
+  "models/lantern.glb": [
+    "91018ef8ae9599d3161687084b9e2f02473b14de96780139c7c891e4f7f8037d"
+  ],
+  "models/lantern.zip": [
+    "c79bfefebf0503673617d0a735cc94560b67aae107405a5ea7e652b005d0c4bd"
+  ],
+  "models/mushrooms.glb": [
+    "bbe75a827aa0087bbca3efdf3ed44efe94cc99be1c2a7c1366138a9215d9e3ea"
+  ],
+  "models/mushrooms.zip": [
+    "70fda9a3900dca0109ec3f4ab12f829c3c2a3c416c6ccee954db1fe1f9a6efe2"
+  ],
+  "models/pine.glb": [
+    "7a8f42f582db19643f618f7775997520c50a6408f0086af9be9b24446c8cc3c7"
+  ],
+  "models/pine.zip": [
+    "0f93e03b36c712b27056faa5fc81de6bb3e80b8139f2aceebdcd2da3d78dc842"
+  ],
+  "models/rabbit.glb": [
+    "9e404c4577148a6b34c8bb8d673f995d989c3aa8e0f2cffc75fe43c5c5bdc79f"
+  ],
+  "models/rabbit.zip": [
+    "b9fa3a0251cd98257ec00660c93f26265f7bd289478c09aa5938fb64359eee69"
+  ],
+  "models/raccoon.glb": [
+    "bafaee80113b0eb0820c560b0fc4c0dff4f65e57c565ab5dc6af9e2ee3a30984"
+  ],
+  "models/raccoon.zip": [
+    "0a76ed748bdecad6cd94a57bdd0857e5d932e6abab18c8577f0c14ab7d18fdf9"
+  ],
+  "models/scene.glb": [
+    "ab693874fb431aaf5ae5818a2db541dd97e9ad4d768e6ba8516e468e59eeef01"
+  ],
+  "models/scene.zip": [
+    "27c64a0fa80c2c1f901fdf27eb319b5802a8514306413f3affcde37d458e6c50"
+  ],
+  "models/tent.glb": [
+    "bcb8e811d1ebecbe5fffa532a7a7f8871b6f60c4586182fafc938254896add04"
+  ],
+  "models/tent.zip": [
+    "eb96b670d7901cbc705d64ec68905b1e9580fa0ec6734a0b8dd6c9e4519c2100"
+  ],
+  "models/woodland-animals.zip": [
+    "845255b905772e0d1a888a55658f310e2a6cd7b413e76dede46dc48dfd543dc5"
+  ]
+}

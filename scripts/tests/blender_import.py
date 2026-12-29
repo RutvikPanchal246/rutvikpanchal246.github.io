@@ -8,7 +8,7 @@ import bpy
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    with ZipFile("assets/connect/bigbug-blender.zip") as addon:
+    with ZipFile(".private/connect/bigbug-blender.zip") as addon:
         addon.extractall(root)
     sys.path.insert(0, tmp)
     import bigbug_assets

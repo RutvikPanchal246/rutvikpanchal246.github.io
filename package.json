@@ -7,7 +7,10 @@
     "props": "node scripts/props.mjs",
     "render": "node scripts/render.mjs",
     "test": "node scripts/smoke.mjs",
-    "add-model": "node scripts/add-model.mjs"
+    "add-model": "node scripts/add-model.mjs",
+    "auth": "esbuild scripts/supabase.mjs --bundle --minify --format=esm --outfile=assets/supabase.js",
+    "dashboard": "python3 -B scripts/dashboard/server.py",
+    "sync-private": "node scripts/sync-private.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -16,5 +19,8 @@
     "gltf-validator": "^2.0.0-dev.3.10",
     "playwright": "^1.66.1",
     "three": "^0.180.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0"
   }
 }

@@ -9,6 +9,38 @@ const errors=[]
 page.on('pageerror',e=>errors.push(String(e)))
 await page.route('https://**',r=>r.abort())
 const go=name=>page.goto('http://127.0.0.1:8109/'+name+'.html')
+// Guests cannot retrieve originals, even by URL. Exercise the actual guest path first.
+for(const path of ['assets/models/pine.glb','assets/models/woodland-animals.zip','.private/models/pine.glb','scripts/dashboard/index.html']){
+ const response=await page.request.get('http://127.0.0.1:8109/'+path)
+ assert.equal(response.status(),404,path)
+}
+await go('models')
+await page.click('.wild a[data-asset]')
+await page.waitForURL(url=>url.pathname==='/login.html'&&url.searchParams.get('asset')==='models/woodland-animals.zip')
+await page.waitForSelector('.google')
+await go('index')
+await page.click('.island')
+await page.waitForFunction(()=>document.querySelector('.stage span').textContent.includes('Sign in'))
+await page.click('.close')
+// Keep the actual Supabase client, substitute only the remote network and session.
+await page.route('**/assets/supabase.json',route=>route.fulfill({json:{url:'https://localtest.supabase.co',publishableKey:'sb_publishable_test'}}))
+await page.addInitScript(()=>{
+ localStorage.setItem('sb-localtest-auth-token',JSON.stringify({
+  access_token:'test.token.value',refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600,
+  user:{id:'fixture',email:'member@example.org'}
+ }))
+})
+const chunks=new Map()
+for(const [key,hashes] of Object.entries(JSON.parse(fs.readFileSync('assets/downloads.json')))){
+ const bytes=fs.readFileSync('.private/'+key)
+ hashes.forEach((hash,index)=>chunks.set(hash,bytes.subarray(index*40000000,(index+1)*40000000)))
+}
+await page.route('https://localtest.supabase.co/storage/v1/object/**',route=>{
+ const req=route.request()
+ const data=chunks.get(req.url().split('/').pop())
+ if(!data||req.headers().authorization!=='Bearer test.token.value')return route.fulfill({status:403})
+ return route.fulfill({body:data,contentType:'application/octet-stream',headers:{'access-control-allow-origin':'*'}})
+})
 await go('connect')
 await page.fill('#serverpath','/Users/Developer/My Tools')
 await page.fill('#projectpath','/Users/Developer/My Game')
@@ -23,9 +55,9 @@ for(const engine of ['unity','godot','blender','unreal','browse']){
   assert.equal(config.includes('--engine'),engine!=='browse')
   if(engine!=='browse'){
    assert.ok(config.includes('"'+engine+'"'))
-   const link=page.locator('[data-engine="'+engine+'"] a[download]')
+   const link=page.locator('[data-engine="'+engine+'"] a[data-asset]')
    assert.ok(await link.isVisible())
-   assert.equal(await link.getAttribute('href'),'assets/connect/bigbug-'+engine+'.zip')
+   assert.equal(await link.getAttribute('href'),'login.html?asset=connect/bigbug-'+engine+'.zip')
   }
   if(client==='desktop')assert.ok(JSON.parse(config).mcpServers.bigbug)
   assert.equal(await page.locator('#config + button').isEnabled(),true)
@@ -43,9 +75,9 @@ await page.click('.close')
 await go('models')
 await page.locator('.wild').screenshot({path:'/tmp/bbpack.png'})
 const packDownload=page.waitForEvent('download')
-await page.click('.wild a[download]')
+await page.click('.wild a[data-asset]')
 assert.equal((await packDownload).suggestedFilename(),'woodland-animals.zip')
-await page.click('.wild a:not([download])')
+await page.click('.wild a:not([data-asset])')
 await page.waitForFunction(()=>document.querySelector('#library select').value==='Animals')
 assert.equal(await page.locator('.prop:visible').count(),6)
 await page.selectOption('#library select','')
@@ -56,8 +88,8 @@ for(const btn of await page.locator('.prop button').all()){
  await btn.click()
  await page.waitForFunction(()=>document.querySelector('.stage span').textContent==='')
  if(await page.locator('#motion').isVisible()){
-  assert.equal(await page.locator('#motion option').count(),4)
-  for(const clip of ['Walk','Run','Forage','Idle']){
+  assert.ok(await page.locator('#motion option').count()>0)
+  for(const clip of await page.locator('#motion option').allTextContents()){
    await page.selectOption('#motion select',clip)
    await page.click('#motion button')
    assert.equal(await page.locator('#motion button').textContent(),'Play')
@@ -77,11 +109,12 @@ for(const btn of await page.locator('.prop button').all()){
 await go('mechanics')
 await page.waitForSelector('#studies button')
 const btns=await page.locator('#studies button').all()
-assert.equal(btns.length,12)
+const studies=JSON.parse(fs.readFileSync('assets/mechanics.json'))
+assert.equal(btns.length,studies.length)
 for(const btn of btns){await btn.click();assert.equal(await btn.textContent(),'Reset example')}
 await page.locator('#studies article a:last-child').first().click()
 await page.waitForSelector('#challenge article h2')
-assert.equal(await page.locator('select').inputValue(),'2198150')
+assert.equal(await page.locator('select').inputValue(),studies[0].id)
 for(const option of await page.locator('option').all()){
  await page.selectOption('select',await option.getAttribute('value'))
  await page.click('.filters button')

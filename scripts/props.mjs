@@ -148,7 +148,7 @@ const tmp=mkdtempSync('/tmp/woodland-')+'/'
 const list=[]
 for(const [fn,name,category] of [[tent,'Trail tent','Camping'],[pine,'Alpine pine','Nature'],[chest,'Treasure chest','Adventure'],[fire,'Campfire','Camping'],[mushrooms,'Forest mushrooms','Nature'],[lantern,'Trail lantern','Camping'],[scene,'Woodland camp','Scenes']]){
   root=new T.Group();fn()
-  const model=bake(), id=fn.name, base=folder+id
+  const model=bake(), id=fn.name, base='.private/models/'+id
   const glb=new Uint8Array(await new GLTFExporter().parseAsync(model,{binary:true}))
   const report=await validator.validateBytes(glb)
   if(report.issues.numErrors)throw Error(JSON.stringify(report.issues))

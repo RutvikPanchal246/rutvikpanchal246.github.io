@@ -12,14 +12,15 @@ const {values:args}=parseArgs({options:{
   project:{type:'string'},engine:{type:'string'},offline:{type:'boolean'},http:{type:'boolean'},port:{type:'string',default:'8787'}
 }})
 const base='https://rutvikpanchal246.github.io/assets/models/'
+const download='https://rutvikpanchal246.github.io/login.html?asset=models/'
 const slug=z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
 const schema=z.array(z.object({
   id:slug,name:z.string().max(150),category:z.string().max(100),triangles:z.number().int().positive(),
   zip:z.boolean(),animations:z.array(z.string()).optional(),tags:z.array(z.string()),bytes:z.number().int().positive().max(64000000),
   sha256:z.string().regex(/^[a-f0-9]{64}$/)
 })).nonempty()
-const local=await stat(new URL('./models/',import.meta.url)).then(()=>new URL('./models/',import.meta.url),()=>new URL('../../assets/models/',import.meta.url))
-const snapshot=schema.parse(JSON.parse(await readFile(new URL('library.json',local))))
+const local=await stat(new URL('./models/',import.meta.url)).then(()=>new URL('./models/',import.meta.url),()=>new URL('../../.private/models/',import.meta.url))
+const snapshot=schema.parse(JSON.parse(await readFile(new URL(local.pathname.endsWith('/.private/models/')?'../../assets/models/library.json':'library.json',local))))
 const hash=data=>createHash('sha256').update(data).digest('hex')
 async function fetchBytes(file,limit){
   const res=await fetch(base+file,{redirect:'error',signal:AbortSignal.timeout(15000)})
@@ -50,7 +51,7 @@ async function asset(id){
   return item
 }
 function details(m){
-  return {...m,glb:base+m.id+'.glb',preview:base+m.id+'.webp',pack:m.zip?base+m.id+'.zip':null}
+  return {...m,glb:download+m.id+'.glb',preview:base+m.id+'.webp',pack:m.zip?download+m.id+'.zip':null}
 }
 async function projectInfo(path){
   if(!path&&!args.engine)return null
@@ -86,7 +87,8 @@ async function install({id}){
   await mkdir(dir).catch(e=>{if(e.code!=='EEXIST')throw e})
   if(!(await lstat(dir)).isDirectory()||await realpath(dir)!==dir)throw Error('Refusing redirected folder')
   const bundled=snapshot.some(m=>m.id===id&&m.sha256===model.sha256)
-  const data=bundled?await readFile(new URL(filename,local)):await fetchBytes(filename,model.bytes)
+  if(!bundled)throw Error('Sign in and download the updated MCP pack to import this model.')
+  const data=await readFile(new URL(filename,local))
   if(data.length!==model.bytes||hash(data)!==model.sha256||data.toString('ascii',0,4)!=='glTF')
     throw Error('Invalid model or checksum mismatch')
   // Publish only complete files. A hard link fails atomically if the destination exists.
@@ -129,7 +131,7 @@ function create(){
   },async({id,format='glb'})=>{
     const model=await asset(id)
     if(format==='zip'&&!model.zip)throw Error('No ZIP for this model')
-    return {url:base+id+'.'+format}
+    return {url:download+id+'.'+format}
   })
   if(project)tool('import_model','Save a catalog GLB in the configured '+project.engine+' project under '+project.folder+'. Never overwrites or edits scenes.',{id:slug},install,true)
   return server
