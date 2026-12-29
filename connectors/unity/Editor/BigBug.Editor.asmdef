@@ -1,0 +1,4 @@
+{
+  "name": "BigBug.Editor",
+  "includePlatforms": ["Editor"]
+}

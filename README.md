@@ -53,3 +53,12 @@ Each study in assets/mechanics.js includes a Steam reference, a two-state SVG di
 ## Studio listings
 
 Use `python3 -B scripts/sync.py` to refresh the public English Google Play developer catalog before building. Scheduled deployments try this too, falling back to checked-in listings on sync failure. The expected app IDs come from catalog.json. For a deliberate removal delete the entry and corresponding detail page. Keep new releases in the checked-in catalog to preserve them during outages. Configure social links in socials.json. Old app URLs and legal redirects are preserved.
+
+## AI connectors
+
+Open [Connect AI](connect.html) on the preview server. This page generates local setup commands for Claude Code, Claude Desktop, Codex and private ChatGPT tunnels. The site itself never receives a project path. The project-enabled server accepts model IDs only. The editor plugins refresh imported GLBs and support undoable placement from the editor menu.
+
+- Server source and install instructions live in [connectors/server](connectors/server/README.md). Run `npm ci --ignore-scripts --prefix connectors/server` and `npm test --prefix connectors/server` for protocol checks.
+- Unity uses a local UPM package under connectors/unity. Godot uses connectors/godot/addons/bigbug. Both are editor tools.
+- The Python build generates assets/models/library.json with sizes and SHA-256 checksums, and all three downloadable ZIPs in assets/connect. The MCP ZIP includes the GLBs for offline access. Only include assets licensed for redistribution. Optional search keywords go in each model's tags array in assets/models/catalog.json.
+- GitHub Pages serves static files only. Each user runs the server locally. The optional HTTP transport is loopback-only and read-only.

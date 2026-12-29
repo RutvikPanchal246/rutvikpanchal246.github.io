@@ -1,0 +1,55 @@
+<section class="connectHero">
+<div><strong>BIGBUG ASSET MCP &nbsp; / &nbsp; v1.0</strong>
+<h1>From prompt to project.</h1>
+<p>Find a model in Claude, ChatGPT or Codex and import it into Unity or Godot. Your assistant can add assets to the project you choose. You decide where to place them.</p>
+<a href="assets/connect/bigbug-mcp.zip" download class="btn primary">Download MCP server ↓</a>
+<a href="models.html">Browse models →</a></div>
+<img src="assets/models/chest.webp" alt="">
+</section>
+<div class="setup">
+<section>
+<h2><b>1</b>Install the server</h2>
+<p>Install <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. Extract the MCP server ZIP into a permanent folder outside your project. Open a terminal in the folder containing server.mjs and run this command.</p>
+<div class="command"><code>npm ci --ignore-scripts</code><button>Copy</button></div>
+<p>The package includes the woodland collection. New models come from the BigBug catalog. No BigBug account is needed.</p>
+</section>
+<section>
+<h2><b>2</b>Choose your project</h2>
+<div class="tabs" id="engine"><button data-choice="unity">Unity</button><button data-choice="godot">Godot</button><button data-choice="browse">Browse only</button></div>
+<div data-engine="unity">
+<p>For Unity 2022.3 or later, extract the plugin outside Assets. In Package Manager choose <strong>Install package from disk</strong> (or Add package from disk) and select its package.json. The package requests glTFast 6.18.0 for GLB import.</p>
+<a class="btn" download href="assets/connect/bigbug-unity.zip">Download Unity plugin ↓</a>
+</div>
+<div data-engine="godot">
+<p>For Godot 4.3 or later, extract the ZIP at the project root so addons/bigbug sits beside project.godot. Enable <strong>BigBug Assets</strong> under Project Settings → Plugins.</p>
+<a class="btn" download href="assets/connect/bigbug-godot.zip">Download Godot plugin ↓</a>
+</div>
+<div data-engine="browse"><p>Search the catalog and get download links without enabling project writes. No engine plugin is needed.</p></div>
+</section>
+<section>
+<h2><b>3</b>Connect your assistant</h2>
+<div class="tabs" id="assistant"><button data-choice="claude">Claude Code</button><button data-choice="desktop">Claude Desktop</button><button data-choice="codex">Codex</button><button data-choice="chatgpt">ChatGPT</button></div>
+<p>Enter absolute folder paths to generate your configuration. These fields stay in this tab. Never enter keys or passwords.</p>
+<label>Terminal<select id="os"><option value="unix">macOS / Linux</option><option value="windows">Windows PowerShell</option></select></label>
+<label>Folder containing server.mjs<input id="serverpath" autocomplete="off" spellcheck="false"></label>
+<label id="projectlabel">Project root<input id="projectpath" autocomplete="off" spellcheck="false"><small id="pathhint"></small></label>
+<div data-client="claude"><p>Run the command in your terminal. Restart <a href="https://code.claude.com/docs/en/mcp">Claude Code</a> and check /mcp. This registers the server for your user account.</p></div>
+<div data-client="desktop"><p>Open Claude Desktop → Settings → Developer → Edit Config. Merge the bigbug entry into mcpServers, preserving existing entries. Save and fully restart Claude Desktop.</p></div>
+<div data-client="codex"><p>Run the command in a terminal with the <a href="https://developers.openai.com/codex/mcp">Codex CLI</a> installed. Restart Codex and check the connection with <strong>codex mcp list</strong>.</p></div>
+<div data-client="chatgpt">
+<p>Requires custom MCP access and a private <a href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels">OpenAI Secure MCP Tunnel</a>. Create a tunnel, install tunnel-client and set its control plane credentials in your terminal following the linked guide. Use a private tunnel accessible only to people you trust.</p>
+<label>Tunnel ID<input id="tunnel" placeholder="tunnel_…" autocomplete="off"></label>
+<p>Run the commands below. Keep the client running. In ChatGPT go to Plugins → + → Add custom MCP server → Tunnel. Select your tunnel, review the tools and create the plugin. Availability depends on account and workspace settings.</p>
+</div>
+<div class="command"><code id="config"></code><button disabled>Copy</button></div>
+<small id="scope"></small>
+</section>
+<section>
+<h2><b>4</b>Try a prompt</h2>
+<div class="command prompt"><code id="prompt"></code><button>Copy</button></div>
+<p id="finish"></p>
+</section>
+<details><summary>What can the assistant change?</summary><p>Search, details and download links are read-only. A project-enabled connection adds import_model. It writes verified GLB files only into the BigBug folder, leaves existing files intact and never modifies your scene. Remove the connection in your client to revoke access. To change projects, remove the old entry and repeat setup.</p></details>
+<details><summary>Troubleshooting</summary><p>Run <strong>npm test</strong> in the extracted server folder. Verify Node is on your PATH, both paths are absolute and your client has restarted. If an import fails, check that the project is writable and the filesystem supports hard links. In Unity, make sure glTFast handles the GLB extension.</p></details>
+</div>
+<script type="module" src="assets/connect.js"></script>

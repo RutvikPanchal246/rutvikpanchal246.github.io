@@ -9,6 +9,24 @@ const errors=[]
 page.on('pageerror',e=>errors.push(String(e)))
 await page.route('https://**',r=>r.abort())
 const go=name=>page.goto('http://127.0.0.1:8109/'+name+'.html')
+await go('connect')
+await page.fill('#serverpath','/Users/Developer/My Tools')
+await page.fill('#projectpath','/Users/Developer/My Game')
+for(const engine of ['unity','godot','browse']){
+ await page.click('[data-choice="'+engine+'"]')
+ for(const client of ['claude','codex','desktop','chatgpt']){
+  await page.click('[data-choice="'+client+'"]')
+  if(client==='chatgpt')await page.fill('#tunnel','tunnel_test')
+  const config=await page.locator('#config').textContent()
+  assert.ok(config.includes('/Users/Developer/My Tools/server.mjs'))
+  assert.equal(config.includes('--project'),engine!=='browse')
+  if(client==='desktop')assert.ok(JSON.parse(config).mcpServers.bigbug)
+  assert.equal(await page.locator('#config + button').isEnabled(),true)
+ }
+}
+await page.screenshot({path:'/tmp/bbconnect.png'})
+await page.fill('#serverpath','/bad/"path')
+assert.equal(await page.locator('#config + button').isDisabled(),true)
 await go('index')
 await page.waitForSelector('#studies article')
 await page.screenshot({path:'/tmp/bbhome.png'})
@@ -73,7 +91,7 @@ assert.equal(fs.readFileSync(await (await csv).path(),'utf8').split('\n').length
 await page.unroute('**/assets/trends.json')
 for(const width of [320,390,768,1024,1150]){
  await page.setViewportSize({width,height:900})
- for(const name of ['index','mechanics','ideas','models','trends','studio','apps/heartly']){
+ for(const name of ['index','mechanics','ideas','models','trends','studio','connect','apps/heartly']){
   await go(name)
   await page.waitForTimeout(100)
   if(width===390&&name==='index')await page.screenshot({path:'/tmp/bbmobile.png'})

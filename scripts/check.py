@@ -21,7 +21,7 @@ class Links(HTMLParser):
                 assert f'id="{url.fragment}"' in target.read_text(), (path, value)
 
 
-paths = [Path(name + '.html') for name in ['index', 'privacy', 'terms', 'studio', 'models', 'trends', 'mechanics', 'ideas']]
+paths = [Path(name + '.html') for name in ['index', 'privacy', 'terms', 'studio', 'models', 'trends', 'mechanics', 'ideas', 'connect']]
 home = paths[3].read_text()
 for item in json.loads(Path('catalog.json').read_text()):
     path = Path('apps') / (item['slug'] + '.html')
@@ -46,3 +46,16 @@ for item in json.loads((models/'catalog.json').read_text()):
             assert package.read(key+'.glb') == (models/f'{key}.glb').read_bytes()
 assert 'scene' in ids
 print(f'Checked {len(ids)} models')
+
+for name, expected in {
+    'mcp':['server.mjs','package.json','package-lock.json','models/library.json','test.mjs'],
+    'godot':['addons/bigbug/plugin.cfg','addons/bigbug/plugin.gd'],
+    'unity':['package.json','Editor/BigBugAssets.cs','Editor/BigBug.Editor.asmdef']
+}.items():
+    with ZipFile(f'assets/connect/bigbug-{name}.zip') as package:
+        assert not package.testzip()
+        assert set(expected) <= set(package.namelist())
+        if name == 'mcp':
+            for key in ids:
+                assert package.read(f'models/{key}.glb') == (models/f'{key}.glb').read_bytes()
+print('Checked 3 connector downloads')

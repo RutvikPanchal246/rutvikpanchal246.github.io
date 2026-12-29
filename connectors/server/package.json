@@ -1,0 +1,15 @@
+{
+  "name": "bigbug-asset-mcp",
+  "version": "1.0.0",
+  "description": "BigBug Games project-scoped 3D asset connector",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "start": "node server.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  }
+}

@@ -4,6 +4,9 @@ from html import escape as e
 from pathlib import Path
 from urllib.parse import urlparse
 from sync import DEV, CATALOG
+from connectors import build as package_connectors
+
+package_connectors()
 
 BASE = "https://rutvikpanchal246.github.io/"
 EMAIL = "hello.bigbug.games@gmail.com"
@@ -57,11 +60,11 @@ def render(file, title, description, content):
 <link rel="stylesheet" href="{root}assets/style.css">
 <script type="module" src="{root}assets/site.js"></script>
 </head><body>
-<header class="wrap bar">{logo}<nav>{menu}</nav><a class="btn contact" href="{root}studio.html#contact">{icon('mail')} Contact</a></header>
+<header class="wrap bar">{logo}<nav>{menu}</nav><a class="btn contact" href="{root}connect.html">{icon('cube')} Connect AI</a></header>
 <main class="wrap">{content}</main>
 <footer><div class="wrap foot">
 <div>{logo}<small>© BigBug Games</small></div>
-<div><strong>Explore</strong>{menu}</div>
+<div><strong>Explore</strong>{menu}<a href="{root}connect.html">Connect AI</a></div>
 <div><strong>Studio</strong><a href="{root}studio.html#about">About us</a><a href="{root}studio.html#contact">Contact us</a><a href="{PRIVACY}">Privacy Policy</a><a href="{TERMS}">Terms &amp; Conditions</a></div>
 {social}
 </div></footer>
@@ -85,6 +88,8 @@ def heading(key,title,page,label):
     return f'<div class="heading"><h2>{icon(key)}{title}</h2><a href="{page}.html">{label} {icon("arrow")}</a></div>'
 
 
+render('connect.html', 'Connect AI to Unity and Godot', 'Install BigBug Asset MCP for Claude, ChatGPT and Codex.', Path('scripts/connect.html').read_text())
+connect = '<a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>'
 viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
 <div class="spec"><small>Drag to orbit · Scroll or pinch to zoom</small><h2 id="model-title"></h2><p></p>
@@ -100,11 +105,11 @@ render('index.html','Game development resources','Discover game charts, free 3D 
 <div class="actions"><a class="btn primary" href="trends.html">{icon('trend')} Market trends</a><a class="btn" href="models.html">{icon('cube')} Browse models</a></div></div>
 <button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite" fetchpriority="high"><span>{icon('cube')} View in 3D</span></button>
 </section>
-{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}
+{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}{connect}
 {preview}{mechanics}{viewer}""")
 render('models.html','Free 3D models','Preview and download game assets in GLB and OBJ formats.',f"""
 <div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom and download. The woodland collection is free for personal and commercial projects.</p></div>
-<div class="filters"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
+{connect}<div class="filters"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
 {cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
 <details><summary>Importing models into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The woodland models use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
 {preview}{viewer}""")

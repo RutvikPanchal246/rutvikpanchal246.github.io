@@ -1,0 +1,120 @@
+[
+  {
+    "id": "tent",
+    "name": "Trail tent",
+    "category": "Camping",
+    "triangles": 1028,
+    "zip": true,
+    "bytes": 81572,
+    "sha256": "bcb8e811d1ebecbe5fffa532a7a7f8871b6f60c4586182fafc938254896add04",
+    "tags": [
+      "low",
+      "poly",
+      "shelter",
+      "canvas",
+      "camp",
+      "outdoor"
+    ]
+  },
+  {
+    "id": "pine",
+    "name": "Alpine pine",
+    "category": "Nature",
+    "triangles": 164,
+    "zip": true,
+    "bytes": 15876,
+    "sha256": "7a8f42f582db19643f618f7775997520c50a6408f0086af9be9b24446c8cc3c7",
+    "tags": [
+      "low",
+      "poly",
+      "tree",
+      "evergreen",
+      "forest",
+      "woodland"
+    ]
+  },
+  {
+    "id": "chest",
+    "name": "Treasure chest",
+    "category": "Adventure",
+    "triangles": 1308,
+    "zip": true,
+    "bytes": 98756,
+    "sha256": "a7ea006216faec2dbcd5d6b5df1fe660b67088b8494a3a3afb8427c8f339a02f",
+    "tags": [
+      "low",
+      "poly",
+      "loot",
+      "box",
+      "treasure",
+      "fantasy"
+    ]
+  },
+  {
+    "id": "fire",
+    "name": "Campfire",
+    "category": "Camping",
+    "triangles": 826,
+    "zip": true,
+    "bytes": 66764,
+    "sha256": "19013197388748903c360199785f64ea54c29f7dfebb01653f2987f23b2d0442",
+    "tags": [
+      "low",
+      "poly",
+      "flame",
+      "logs",
+      "outdoor",
+      "camp"
+    ]
+  },
+  {
+    "id": "mushrooms",
+    "name": "Forest mushrooms",
+    "category": "Nature",
+    "triangles": 918,
+    "zip": true,
+    "bytes": 69412,
+    "sha256": "bbe75a827aa0087bbca3efdf3ed44efe94cc99be1c2a7c1366138a9215d9e3ea",
+    "tags": [
+      "low",
+      "poly",
+      "toadstool",
+      "fungi",
+      "forest"
+    ]
+  },
+  {
+    "id": "lantern",
+    "name": "Trail lantern",
+    "category": "Camping",
+    "triangles": 480,
+    "zip": true,
+    "bytes": 38572,
+    "sha256": "91018ef8ae9599d3161687084b9e2f02473b14de96780139c7c891e4f7f8037d",
+    "tags": [
+      "low",
+      "poly",
+      "lamp",
+      "light",
+      "outdoor"
+    ]
+  },
+  {
+    "id": "scene",
+    "name": "Woodland camp",
+    "category": "Scenes",
+    "triangles": 7646,
+    "zip": true,
+    "bytes": 582936,
+    "sha256": "ab693874fb431aaf5ae5818a2db541dd97e9ad4d768e6ba8516e468e59eeef01",
+    "tags": [
+      "low",
+      "poly",
+      "camping",
+      "campsite",
+      "diorama",
+      "island",
+      "forest"
+    ]
+  }
+]
