@@ -1,0 +1,51 @@
+[
+  {
+    "id": "tent",
+    "name": "Trail tent",
+    "category": "Camping",
+    "triangles": 1028,
+    "zip": true
+  },
+  {
+    "id": "pine",
+    "name": "Alpine pine",
+    "category": "Nature",
+    "triangles": 164,
+    "zip": true
+  },
+  {
+    "id": "chest",
+    "name": "Treasure chest",
+    "category": "Adventure",
+    "triangles": 1308,
+    "zip": true
+  },
+  {
+    "id": "fire",
+    "name": "Campfire",
+    "category": "Camping",
+    "triangles": 826,
+    "zip": true
+  },
+  {
+    "id": "mushrooms",
+    "name": "Forest mushrooms",
+    "category": "Nature",
+    "triangles": 918,
+    "zip": true
+  },
+  {
+    "id": "lantern",
+    "name": "Trail lantern",
+    "category": "Camping",
+    "triangles": 480,
+    "zip": true
+  },
+  {
+    "id": "scene",
+    "name": "Woodland camp",
+    "category": "Scenes",
+    "triangles": 7646,
+    "zip": true
+  }
+]

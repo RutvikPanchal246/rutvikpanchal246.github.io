@@ -1,9 +1,9 @@
-name: Sync Google Play and publish
+name: Refresh game charts and publish
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 2 * * 1'
+    - cron: '23 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,12 +18,25 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - run: python3 scripts/sync.py
-      - run: python3 scripts/build.py
+      - name: Restore recent chart observations
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/trends.json
+          key: game-charts-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: game-charts-v1-
+      - name: Refresh platform rankings
+        run: python3 -B scripts/trends.py
+      - uses: actions/cache/save@v4
+        with:
+          path: assets/trends.json
+          key: game-charts-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Sync studio catalog or use checked-in listings
+        run: python3 scripts/sync.py || echo "::warning::Using checked-in studio listings"
+      - run: python3 -B scripts/build.py
       - run: python3 scripts/check.py
       - run: |
           mkdir public

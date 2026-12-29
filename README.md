@@ -1,27 +1,55 @@
 # BigBug Games
 
-Static GitHub Pages website. Python 3.9+ and curl are enough to rebuild it.
+Static GitHub Pages site for developers. The homepage links to market trends, a free model library, interactive game mechanics, a challenge generator and the original Android catalog. The generated pages and local viewer bundle are checked in.
 
-## Publish
+## Preview and publish
 
-In Settings → Pages → Build and deployment, select GitHub Actions. Enable Actions and push the files to main. The “Sync Google Play and publish” workflow runs on push, manually from Actions and every Monday at 02:23 UTC. Check the first run in Actions. No API keys are needed.
-
-The workflow reads the public English Google Play developer page, fetches listing metadata and icons, and publishes the rendered site as a Pages artifact. Scheduled runs do not commit changes to this repository. Listings must appear on the public developer page. Regional differences, delayed indexing, rate limits, changes to Play markup or a paginated catalog can affect discovery. A failed build leaves the prior deployment in place. A title missing from the checked-in catalog's expected set stops publication. For a deliberate removal, remove its catalog entry and generated detail page before rebuilding.
-
-## Edit and preview
-
-- Set official HTTPS profile URLs in socials.json. Blank entries are hidden. The footer links directly to these profiles.
-- Edit the page templates and official policy URLs in scripts/build.py, styles in assets/style.css, and legacy URL mappings in scripts/sync.py. Generated HTML is overwritten on build.
-- The footer and local legal redirects point to Google Sites. App-specific Play policies take precedence on detail pages.
-- New releases use the package ID for their URL. GAME_ categories go into Games. Other categories go into Apps.
-
-Run from the repository root. Skip the first command for offline work with the checked-in catalog.
+Run these commands at the project root with Python 3.9+.
 
 ```sh
-python3 scripts/sync.py
 python3 -B scripts/build.py
 python3 scripts/check.py
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8109 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/ for the local preview.
+Open http://127.0.0.1:8109/ over HTTP so modules, charts and 3D loading work. Edit templates in scripts/build.py, style in assets/style.css and interactions in assets/site.js and assets/mechanics.js. Rebuild after changing templates or catalogs.
+
+Choose GitHub Actions under Settings → Pages → Build and deployment. Push to main or run “Refresh game charts and publish” manually. The workflow also runs daily at 02:23 UTC. It deploys a static artifact and never writes commits. Preview locally before publishing.
+
+## Chart data
+
+Run `python3 -B scripts/trends.py` with curl available to refresh assets/trends.json. Each date holds up to ten titles per source. Each row contains title, store URL, thumbnail URL and optional detail. Images load from the source when viewed.
+
+- Android uses [AppBrain's US Google Play free game chart](https://www.appbrain.com/stats/google-play-rankings/top_free/game/us).
+- iOS uses [Apple's US free games feed](https://itunes.apple.com/us/rss/topfreeapplications/limit=25/genre=6014/json).
+- Steam uses [most played](https://store.steampowered.com/charts/mostplayed) and store metadata. This can include software.
+- Web uses [itch.io's popular browser games feed](https://itch.io/games/platform-web/popular.xml).
+
+Dates are UTC collection dates. A missing or incomplete platform is skipped independently. The weekly view counts 10 to 1 points per appearance and includes every distinct title. Only the latest seven calendar days are shown. GitHub Actions restores recent data from its cache. If evicted, history rebuilds from the checked-in snapshot and subsequent captures. No missing days are fabricated. Source availability, markup changes and rate limits can affect collection.
+
+## Add a 3D model
+
+The site needs no npm install for normal publishing. For asset development install Node.js 22+, Chrome and run `npm ci`. Use an original self-contained GLB, Y up, in meters with embedded materials, triangle meshes and no external dependencies. Keep uploads small. The viewer displays static meshes. Include usage terms for your own additions.
+
+1. Put the GLB in assets/models, e.g. assets/models/stone-well.glb. Optionally add stone-well.zip containing that same GLB plus OBJ, MTL, textures and license.
+2. Keep the local preview server running and use a second terminal.
+
+```sh
+npm run add-model -- stone-well "Stone well" "Architecture"
+npm run render -- stone-well
+python3 -B scripts/build.py
+python3 scripts/check.py
+npm test
+```
+
+3. Review the preview and include the files, updated assets/models/catalog.json and generated pages in your next push. Move an entry into the first four positions to feature it on the homepage. To edit an existing entry update the manifest directly.
+
+The woodland collection uses the terms in assets/models/LICENSE.txt. Run `npm run props` with zip installed to regenerate those seven models, `npm run viewer` after editing scripts/viewer.js, and `npm run render` to regenerate all thumbnails. The Three.js bundle loads on demand. Browser tests use local Chrome, intercept external images and check a simulated full week without changing any saved charts.
+
+## Mechanics and challenges
+
+Each study in assets/mechanics.js includes a Steam reference, a two-state SVG diagram, a design lesson and a prototype prompt. Add corresponding second-round rules in twists. Shared URLs include the study ID, rule variant, art direction and constraint. The generator runs entirely in the browser.
+
+## Studio listings
+
+Use `python3 -B scripts/sync.py` to refresh the public English Google Play developer catalog before building. Scheduled deployments try this too, falling back to checked-in listings on sync failure. The expected app IDs come from catalog.json. For a deliberate removal delete the entry and corresponding detail page. Keep new releases in the checked-in catalog to preserve them during outages. Configure social links in socials.json. Old app URLs and legal redirects are preserved.

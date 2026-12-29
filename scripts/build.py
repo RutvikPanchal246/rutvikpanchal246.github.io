@@ -21,46 +21,104 @@ social = '<div><strong>Follow us</strong>' + ''.join(links) + '</div>' if links 
 play = """<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true">
 <path fill="#40bcff" d="M1 1L13 13 1 25Z"/><path fill="#ffca28" d="M13 13L17 9 24 13 17 17Z"/>
 <path fill="#00dc87" d="M1 1L17 9 13 13Z"/><path fill="#ff4059" d="M1 25L17 17 13 13Z"/></svg>"""
-nav = [('games','Games'), ('apps','Apps'), ('about','About us'), ('contact','Contact us')]
-mail = f'<a class="mail" href="mailto:{EMAIL}">{EMAIL}</a>'
+nav = [('index','Home'), ('trends','Market trends'), ('models','3D models'), ('mechanics','Game mechanics'), ('ideas','Idea generator'), ('studio','Our apps')]
 pages = []
+models = json.loads(Path('assets/models/catalog.json').read_text())
+icons = {
+    'cube':'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10',
+    'trend':'M2 18l7-7 4 4 9-10m-7 0h7v7',
+    'arrow':'M4 12h16m-7-7 7 7-7 7',
+    'download':'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+    'layers':'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
+    'mail':'M2 5h20v14H2zM2 5l10 8L22 5',
+}
+def icon(key):
+    return f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icons[key]}"/></svg>'
 
 
 def render(file, title, description, content):
     root = '../' if '/' in file else ''
-    home = root + 'index.html'
-    menu = ''.join(f'<a href="{home}#{id}">{name}</a>' for id, name in nav)
-    logo = f'<a href="{home}"><img class="logo" src="{root}assets/images/logo.png" alt="BigBug Games home"></a>'
+    menu = ''.join(f'<a href="{root}{key}.html" class="{ "active" if file==key+".html" or (root and key=="studio") else ""}">{name}</a>' for key,name in nav)
+    logo = f'<a class="brand" href="{root}index.html"><img width="38" height="38" src="{root}assets/bug.svg" alt="">BigBug<span>Games</span></a>'
     url = BASE + (file if file != 'index.html' else '')
     pages.append(url)
     Path(file).write_text(f"""<!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)} | BigBug Games</title>
 <meta name="description" content="{e(description)}">
 <meta property="og:title" content="{e(title)} | BigBug Games">
 <meta property="og:description" content="{e(description)}">
-<meta property="og:image" content="{BASE}assets/images/banner.png">
+<meta property="og:image" content="{BASE}assets/models/scene.webp">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="{root}assets/images/logo.png">
+<link rel="icon" href="{root}assets/bug.svg">
+<link rel="preload" href="{root}assets/font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
-</head>
-<body>
-<header><div class="wrap bar">{logo}<nav>{menu}</nav>
-<a class="store" href="{e(DEV)}">{play} Google Play <span aria-hidden="true">↗</span></a></div></header>
+<script type="module" src="{root}assets/site.js"></script>
+</head><body>
+<header class="wrap bar">{logo}<nav>{menu}</nav><a class="btn contact" href="{root}studio.html#contact">{icon('mail')} Contact</a></header>
 <main class="wrap">{content}</main>
 <footer><div class="wrap foot">
-<div>{logo}<small>© 2026 BigBug Games</small></div>
+<div>{logo}<small>© BigBug Games</small></div>
 <div><strong>Explore</strong>{menu}</div>
-<div><strong>Legal</strong><a href="{PRIVACY}">Privacy Policy</a><a href="{TERMS}">Terms &amp; Conditions</a></div>
+<div><strong>Studio</strong><a href="{root}studio.html#about">About us</a><a href="{root}studio.html#contact">Contact us</a><a href="{PRIVACY}">Privacy Policy</a><a href="{TERMS}">Terms &amp; Conditions</a></div>
 {social}
 </div></footer>
 </body></html>
 """)
 
 
+def cards(entries):
+    result = ''
+    for item in entries:
+        key = item['id']
+        name = e(item['name'])
+        result += f"""<article class="prop {key}">
+<button data-model="{key}" aria-label="Preview {name} in 3D"><span class="art"><img loading="lazy" src="assets/models/{key}.webp" alt=""><b>Free</b>{icon('cube')}</span>
+<strong>{name}</strong><small>{e(item['category'])} · {item['triangles']:,} tris</small></button>
+<a href="assets/models/{key}.glb" download aria-label="Download {name} GLB">{icon('download')}</a></article>"""
+    return '<div class="props">'+result+'</div>'
+
+
+def heading(key,title,page,label):
+    return f'<div class="heading"><h2>{icon(key)}{title}</h2><a href="{page}.html">{label} {icon("arrow")}</a></div>'
+
+
+viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
+<div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>
+<div class="spec"><small>Drag to orbit · Scroll or pinch to zoom</small><h2 id="model-title"></h2><p></p>
+<a class="btn primary" download>Download GLB</a> <a class="btn" download>Full pack ZIP</a></div></dialog>"""
+chart = '<div id="chart"></div>'
+preview = heading('trend','Trending games','trends','All charts') + chart
+mechanics = heading('layers','Game mechanics','mechanics','All breakdowns') + '<div id="studies"></div>'
+render('index.html','Game development resources','Discover game charts, free 3D models and interactive game mechanics.',f"""
+<section class="hero">
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="copy"><h1>Track trends.<br><em>Build worlds.</em></h1>
+<p>Explore game charts, study how games work and download free 3D models for your next project.</p>
+<div class="actions"><a class="btn primary" href="trends.html">{icon('trend')} Market trends</a><a class="btn" href="models.html">{icon('cube')} Browse models</a></div></div>
+<button class="island" data-model="scene" aria-label="Explore Woodland camp in 3D"><img src="assets/models/scene.webp" alt="Low-poly woodland campsite" fetchpriority="high"><span>{icon('cube')} View in 3D</span></button>
+</section>
+{heading('cube','Free 3D models','models','View library')}{cards(models[:4])}
+{preview}{mechanics}{viewer}""")
+render('models.html','Free 3D models','Preview and download game assets in GLB and OBJ formats.',f"""
+<div class="intro"><h1>Free 3D models</h1><p>Open a model to rotate, zoom and download. The woodland collection is free for personal and commercial projects.</p></div>
+<div class="filters"><input type="search" placeholder="Search models" aria-label="Search models"><select aria-label="Filter by category"><option value="">All categories</option>{''.join(f'<option>{e(c)}</option>' for c in sorted(set(m['category'] for m in models)))}</select></div>
+{cards(models)}<p id="empty" hidden>No models match. Try another name or category.</p>
+<details><summary>Importing models into Unity, Blender and Unreal Engine</summary><p>In Blender, import the GLB via File → Import → glTF 2.0. In Unity use glTFast for GLB, or unzip the full pack and copy OBJ and MTL together into Assets. In Unreal Engine, import the GLB using Interchange. Check scale and materials on import. The woodland models use flat colors and include no rig or collision mesh.</p><a href="assets/models/LICENSE.txt">Woodland collection license</a></details>
+{preview}{viewer}""")
+render('trends.html','Game market trends','Seven days of mobile, Steam and browser game rankings.',"""
+<div class="intro"><h1>Game market trends</h1><p>Follow the top 10 on each platform. Compare daily ranks and spot new entries across the last seven days.</p></div>
+<div id="chart" class="full"></div>
+<details><summary>Sources and research notes</summary><p>We sample US free games from <a href="https://www.appbrain.com/stats/google-play-rankings/top_free/game/us">Google Play via AppBrain</a> and the <a href="https://apps.apple.com/us/charts/iphone/games/6014">App Store</a>, global most-played titles from <a href="https://store.steampowered.com/charts/mostplayed">Steam</a> (including software), and popular browser games on <a href="https://itch.io/games/platform-web">itch.io</a>. Dates reflect collection in UTC. Each source updates independently. Missing snapshots are excluded.</p><p>Movement compares consecutive days. New means outside the previous top 10. Weekly order uses 10 points for first place down to 1 for tenth per snapshot, breaking ties by best rank and then latest appearance. These scores measure chart presence, not downloads or revenue.</p></details>""")
+render('mechanics.html','Game mechanics and analysis','Interactive studies of game design decisions.',"""
+<div class="intro"><h1>Game mechanics</h1><p>Try a mechanic, see the result and take a design idea into your own prototype. These original diagrams simplify each game's rules.</p></div>
+<a class="btn primary" href="ideas.html">Generate a game idea →</a><div id="studies" class="full"></div>""")
+
+render('ideas.html','Game idea generator','Create a game development challenge from a mechanic.',"""
+<div class="intro"><h1>Game idea generator</h1><p>Pick a mechanic or let chance decide. Get a playable goal, design constraints and a plan for your first prototype.</p></div>
+<section id="challenge"></section>""")
 groups = {'games': [], 'apps': []}
 for item in items:
     group = 'games' if item['category'].startswith('GAME_') else 'apps'
@@ -73,26 +131,26 @@ for item in items:
     policy = item['privacy'] or PRIVACY
     if policy.rstrip('/') == PRIVACY.removesuffix('/home'):
         policy = PRIVACY
-    icon = e(item['icon'])
+    image = e(item['icon'])
     groups[group].append(f"""
 <article><a href="{file}">
-<img src="{icon}" alt="" width="112" height="112">
+<img src="{image}" alt="" width="112" height="112">
 <div><small>{category}</small><h3>{short}</h3><p>{desc}</p></div>
 <span aria-hidden="true">→</span></a></article>""")
     render(file, item['title'], item['description'], f"""
 <div class="detail">
-<a class="back" href="../index.html#{group}">← All {group}</a>
-<img src="../{icon}" width="156" height="156" alt="">
+<a class="back" href="../studio.html#{group}">← All {group}</a>
+<img src="../{image}" width="156" height="156" alt="">
 <small>{category}</small><h1>{title}</h1><p>{desc}</p>
 <a class="store" href="{store}">{play} Get it on Google Play ↗</a>
-<div><a href="{e(policy)}">App privacy policy ↗</a> · <a href="../index.html#contact">Support</a></div>
+<div><a href="{e(policy)}">App privacy policy ↗</a> · <a href="../studio.html#contact">Support</a></div>
 </div>""")
 
 sections = ''.join(f"""
 <section id="{group}"><h2>Our {group}<span>{len(cards)}</span></h2>
 <div class="grid {group}">{''.join(cards)}</div></section>""" for group, cards in groups.items())
-render('index.html', 'Android games and apps', 'Browse Android games and apps by BigBug Games, meet the studio and get support.', f"""
-<h1 class="hero"><img src="assets/images/banner.png" alt="BigBug Games" fetchpriority="high"></h1>
+render('studio.html', 'Android games and apps', 'Browse Android games and apps by BigBug Games, meet the studio and get support.', f"""
+<div class="intro"><h1>Our games &amp; apps</h1><a href="{e(DEV)}">Visit Google Play ↗</a></div>
 {sections}
 <div class="info">
 <section id="about"><h2>About us</h2>
@@ -100,7 +158,7 @@ render('index.html', 'Android games and apps', 'Browse Android games and apps by
 <a href="{e(DEV)}">Visit our Google Play page ↗</a></section>
 <section id="contact"><h2>Contact us</h2>
 <p>Have a question, a bug report or an idea? Email our team. For support, include the app name, your Android version and what happened.</p>
-{mail}</section></div>""")
+<a href="mailto:{EMAIL}">{EMAIL}</a></section></div>""")
 
 # Keep local bookmarks working while the official policies live on Google Sites.
 for file, title, target in [('privacy.html', 'Privacy Policy', PRIVACY),

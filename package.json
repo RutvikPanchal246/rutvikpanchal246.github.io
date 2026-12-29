@@ -1,0 +1,19 @@
+{
+  "name": "bigbug-games",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "viewer": "esbuild scripts/viewer.js --bundle --format=esm --minify --outfile=assets/viewer.js",
+    "props": "node scripts/props.mjs",
+    "render": "node scripts/render.mjs",
+    "test": "node scripts/smoke.mjs",
+    "add-model": "node scripts/add-model.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}
