@@ -1,10 +1,28 @@
 const $=id=>document.getElementById(id)
 const all=selector=>document.querySelectorAll('.setup '+selector)
+const projects={
+  unity:{
+    name:'Unity',folder:'Assets/BigBug',hint:'Folder containing Assets and ProjectSettings.',
+    finish:'In Unity, use Tools → BigBug → Refresh Models. Select the GLB in Assets/BigBug, then choose Tools → BigBug → Place Selected Model.'
+  },
+  godot:{
+    name:'Godot',folder:'res://BigBug',hint:'Folder containing project.godot.',
+    finish:'In Godot, use Project → Tools → BigBug - Refresh Models. Open a 3D scene, select the GLB in res://BigBug and choose BigBug - Place Selected Model from the same menu.'
+  },
+  unreal:{
+    name:'Unreal Engine',folder:'BigBug beside your .uproject',hint:'Folder containing your .uproject file. Do not select Content or Plugins.',
+    finish:'In Unreal Editor, choose Tools → BigBug: Import New Models. This saves new assets in Content/BigBug, with one folder per model. Drag the imported meshes into your level. Existing model folders are skipped.'
+  },
+  blender:{
+    name:'Blender',folder:'BigBug beside your .blend',hint:'Folder containing the saved .blend file. Enter the folder path only.',
+    finish:'In Object Mode, open the 3D Viewport sidebar with N. In BigBug, click Refresh models and then Import pine. Each click adds a new copy to the scene. Save your .blend file to keep it.'
+  }
+}
 let engine='unity',client='claude'
 $('os').value=navigator.platform.startsWith('Win')?'windows':'unix'
 function update(){
   const windows=$('os').value==='windows'
-  const browse=engine==='browse',unity=engine==='unity'
+  const browse=engine==='browse',target=projects[engine]
   all('[data-engine]').forEach(el=>el.hidden=el.dataset.engine!==engine)
   all('[data-client]').forEach(el=>el.hidden=el.dataset.client!==client)
   all('.tabs button').forEach(b=>b.setAttribute('aria-pressed',[engine,client].includes(b.dataset.choice)))
@@ -12,10 +30,10 @@ function update(){
   $('os').parentElement.hidden=client==='desktop'
   $('serverpath').placeholder=windows?'C:/Tools/bigbug-mcp':'/Users/you/Tools/bigbug-mcp'
   $('projectpath').placeholder=windows?'C:/Games/MyGame':'/Users/you/Games/MyGame'
-  $('pathhint').textContent=unity?'Select the folder containing Assets and ProjectSettings.':'Select the folder containing project.godot.'
-  $('scope').textContent=browse?'Read-only access.':'This connection can add GLBs to '+(unity?'Assets/BigBug.':'res://BigBug.')+' Only connect a trusted project.'
-  $('prompt').textContent='Find a forest tree under 200 triangles in BigBug and '+(browse?'give me its GLB download link.':'import it into my '+(unity?'Unity':'Godot')+' project.')
-  $('finish').textContent=browse?'Open the returned link to save the file.':unity?'In Unity, use Tools → BigBug → Refresh Models. Select the GLB in Assets/BigBug, then choose Tools → BigBug → Place Selected Model.':'In Godot, use Project → Tools → BigBug - Refresh Models. Open a 3D scene, select the GLB in res://BigBug and choose BigBug - Place Selected Model from the same menu.'
+  $('pathhint').textContent=target?.hint||''
+  $('scope').textContent=browse?'Read-only access.':'This connection can add GLBs to '+target.folder+'. Only connect a trusted project.'
+  $('prompt').textContent='Find a forest tree under 200 triangles in BigBug and '+(browse?'give me its GLB download link.':'import it into my '+target.name+' project.')
+  $('finish').textContent=browse?'Open the returned link to save the file.':target.finish
   const config=$('config'),btn=config.nextElementSibling
   btn.disabled=true
   const path=id=>$(id).value.trim().replaceAll('\\','/').replace(/\/+$/,'')
@@ -25,8 +43,8 @@ function update(){
     config.textContent='Enter absolute paths above. Avoid quotes and shell special characters.'
     return
   }
-  const args=[root+'/server.mjs',...browse?[]:['--project',project]]
-  const command='node '+args.map(s=>s==='--project'?s:'"'+s+'"').join(' ')
+  const args=[root+'/server.mjs',...browse?[]:['--project',project,'--engine',engine]]
+  const command='node '+args.map(s=>s.startsWith('--')?s:'"'+s+'"').join(' ')
   if(client==='desktop')config.textContent=JSON.stringify({mcpServers:{bigbug:{command:'node',args}}},null,2)
   else if(client==='chatgpt'){
     const id=$('tunnel').value.trim()

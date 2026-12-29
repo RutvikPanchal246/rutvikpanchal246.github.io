@@ -88,7 +88,7 @@ def heading(key,title,page,label):
     return f'<div class="heading"><h2>{icon(key)}{title}</h2><a href="{page}.html">{label} {icon("arrow")}</a></div>'
 
 
-render('connect.html', 'Connect AI to Unity and Godot', 'Install BigBug Asset MCP for Claude, ChatGPT and Codex.', Path('scripts/connect.html').read_text())
+render('connect.html', 'Connect AI to Unity, Godot, Unreal Engine and Blender', 'Install BigBug Asset MCP for Claude, ChatGPT and Codex.', Path('scripts/connect.html').read_text())
 connect = '<a class="connectbar" href="connect.html"><span>Connect AI to your project</span>Import models with Claude, Codex or ChatGPT <b>Get started →</b></a>'
 viewer = """<dialog id="viewer" aria-labelledby="model-title"><button class="close" aria-label="Close">×</button>
 <div class="stage"><canvas aria-label="3D model. Drag to rotate and scroll or pinch to zoom."></canvas><span role="status"></span><button class="reset">Reset view</button></div>

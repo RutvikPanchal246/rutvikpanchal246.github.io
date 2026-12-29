@@ -56,9 +56,15 @@ Use `python3 -B scripts/sync.py` to refresh the public English Google Play devel
 
 ## AI connectors
 
-Open [Connect AI](connect.html) on the preview server. This page generates local setup commands for Claude Code, Claude Desktop, Codex and private ChatGPT tunnels. The site itself never receives a project path. The project-enabled server accepts model IDs only. The editor plugins refresh imported GLBs and support undoable placement from the editor menu.
+Open [Connect AI](connect.html) on the preview server. This page generates local setup commands for Claude Code, Claude Desktop, Codex and private ChatGPT tunnels. The site itself never receives a project path. The project-enabled server accepts model IDs only. The assistant stages GLBs locally. Use the editor plugin to finish importing or placing them.
 
 - Server source and install instructions live in [connectors/server](connectors/server/README.md). Run `npm ci --ignore-scripts --prefix connectors/server` and `npm test --prefix connectors/server` for protocol checks.
-- Unity uses a local UPM package under connectors/unity. Godot uses connectors/godot/addons/bigbug. Both are editor tools.
-- The Python build generates assets/models/library.json with sizes and SHA-256 checksums, and all three downloadable ZIPs in assets/connect. The MCP ZIP includes the GLBs for offline access. Only include assets licensed for redistribution. Optional search keywords go in each model's tags array in assets/models/catalog.json.
+- Unity uses a local UPM package under connectors/unity. Godot uses connectors/godot/addons/bigbug. Unreal uses the editor Python plugin in connectors/unreal and Blender uses the sidebar add-on in connectors/blender. Use --engine to select a project explicitly when a folder has multiple project types.
+- The Python build generates assets/models/library.json with sizes and SHA-256 checksums, and all five downloadable ZIPs in assets/connect. The MCP ZIP includes the GLBs for offline access. Only include assets licensed for redistribution. Optional search keywords go in each model's tags array in assets/models/catalog.json.
 - GitHub Pages serves static files only. Each user runs the server locally. The optional HTTP transport is loopback-only and read-only.
+
+### Editor integration tests
+
+Run `python3 -B scripts/tests/unreal_import.py` to exercise the packaged plugin against a simulated Unreal API. For native testing, enable the plugin in an Unreal project, import a staged GLB and verify the mesh and materials in Content/BigBug. Repeat to check existing folders are skipped.
+
+With the server dependencies installed and Blender 4.5 Python bindings (bpy) available, run `python scripts/tests/blender_import.py`. This creates a temporary .blend file, calls the MCP server and imports the resulting GLBs with the packaged add-on.

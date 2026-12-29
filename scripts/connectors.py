@@ -41,10 +41,10 @@ def build():
         files.append((name, server/name))
     files.extend([('models/library.json', manifest), ('models/LICENSE.txt', assets/'LICENSE.txt')])
     archive('bigbug-mcp', files)
-    for engine in ('unity', 'godot'):
+    for engine in ('unity', 'godot', 'unreal', 'blender'):
         root = Path('connectors') / engine
         entries = [(p.relative_to(root).as_posix(), p) for p in sorted(root.rglob('*'))
-                   if p.is_file() and p.suffix in {'.json','.asmdef','.cs','.cfg','.gd','.meta'}]
+                   if p.is_file() and p.suffix in {'.json','.asmdef','.cs','.cfg','.gd','.meta','.py','.uplugin'}]
         archive('bigbug-'+engine, entries)
 
 

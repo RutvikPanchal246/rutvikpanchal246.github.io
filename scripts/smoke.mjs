@@ -12,7 +12,7 @@ const go=name=>page.goto('http://127.0.0.1:8109/'+name+'.html')
 await go('connect')
 await page.fill('#serverpath','/Users/Developer/My Tools')
 await page.fill('#projectpath','/Users/Developer/My Game')
-for(const engine of ['unity','godot','browse']){
+for(const engine of ['unity','godot','blender','unreal','browse']){
  await page.click('[data-choice="'+engine+'"]')
  for(const client of ['claude','codex','desktop','chatgpt']){
   await page.click('[data-choice="'+client+'"]')
@@ -20,6 +20,13 @@ for(const engine of ['unity','godot','browse']){
   const config=await page.locator('#config').textContent()
   assert.ok(config.includes('/Users/Developer/My Tools/server.mjs'))
   assert.equal(config.includes('--project'),engine!=='browse')
+  assert.equal(config.includes('--engine'),engine!=='browse')
+  if(engine!=='browse'){
+   assert.ok(config.includes('"'+engine+'"'))
+   const link=page.locator('[data-engine="'+engine+'"] a[download]')
+   assert.ok(await link.isVisible())
+   assert.equal(await link.getAttribute('href'),'assets/connect/bigbug-'+engine+'.zip')
+  }
   if(client==='desktop')assert.ok(JSON.parse(config).mcpServers.bigbug)
   assert.equal(await page.locator('#config + button').isEnabled(),true)
  }

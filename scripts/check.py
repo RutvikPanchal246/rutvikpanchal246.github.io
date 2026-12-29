@@ -49,6 +49,8 @@ print(f'Checked {len(ids)} models')
 
 for name, expected in {
     'mcp':['server.mjs','package.json','package-lock.json','models/library.json','test.mjs'],
+    'unreal':['BigBugAssets/BigBugAssets.uplugin','BigBugAssets/Content/Python/init_unreal.py','BigBugAssets/Content/Python/bigbug_assets_editor.py'],
+    'blender':['bigbug_assets/__init__.py'],
     'godot':['addons/bigbug/plugin.cfg','addons/bigbug/plugin.gd'],
     'unity':['package.json','Editor/BigBugAssets.cs','Editor/BigBug.Editor.asmdef']
 }.items():
@@ -58,4 +60,4 @@ for name, expected in {
         if name == 'mcp':
             for key in ids:
                 assert package.read(f'models/{key}.glb') == (models/f'{key}.glb').read_bytes()
-print('Checked 3 connector downloads')
+print('Checked 5 connector downloads')

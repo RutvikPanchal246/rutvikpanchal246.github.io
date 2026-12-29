@@ -230,3 +230,4 @@ dialog::backdrop{background:#0d1837ab}
 .prompt button{background:white}
 @media(min-width:931px) and (max-width:1100px){.bar .contact{display:flex}.bar nav{font-size:13px;gap:12px}.brand{font-size:19px}.bar .contact svg{display:none}}
 @media(max-width:740px){.connectHero{padding:26px}.connectHero img{display:none}.setup .tabs{width:100%}.setup .tabs button{flex:auto}.connectbar b{margin-left:0}.command{flex-direction:column}.command code{width:100%}}
+.setup [data-engine]{overflow-wrap:anywhere}

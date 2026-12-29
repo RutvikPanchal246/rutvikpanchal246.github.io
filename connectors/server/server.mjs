@@ -5,11 +5,11 @@ import {createMcpExpressApp} from '@modelcontextprotocol/sdk/server/express.js'
 import {z} from 'zod'
 import {parseArgs} from 'node:util'
 import {createHash,randomUUID} from 'node:crypto'
-import {readFile,realpath,stat,lstat,mkdir,writeFile,link,unlink} from 'node:fs/promises'
+import {readFile,readdir,realpath,stat,lstat,mkdir,writeFile,link,unlink} from 'node:fs/promises'
 import {join,isAbsolute} from 'node:path'
 
 const {values:args}=parseArgs({options:{
-  project:{type:'string'},offline:{type:'boolean'},http:{type:'boolean'},port:{type:'string',default:'8787'}
+  project:{type:'string'},engine:{type:'string'},offline:{type:'boolean'},http:{type:'boolean'},port:{type:'string',default:'8787'}
 }})
 const base='https://rutvikpanchal246.github.io/assets/models/'
 const slug=z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
@@ -53,16 +53,30 @@ function details(m){
   return {...m,glb:base+m.id+'.glb',preview:base+m.id+'.webp',pack:m.zip?base+m.id+'.zip':null}
 }
 async function projectInfo(path){
-  if(!path)return null
-  if(!isAbsolute(path)||args.http)throw Error('Use an absolute project path in stdio mode only.')
+  if(!path&&!args.engine)return null
+  if(!path||!isAbsolute(path)||args.http)throw Error('Use an absolute project folder in stdio mode only.')
   const root=await realpath(path)
-  const file=async p=>(await stat(join(root,p)).catch(()=>null))?.isFile()
-  if(await file('project.godot'))return {root,engine:'Godot',folder:'BigBug'}
-  if(await file('ProjectSettings/ProjectVersion.txt')&&(await lstat(join(root,'Assets'))).isDirectory())
-    return {root,engine:'Unity',folder:'Assets/BigBug'}
-  throw Error('Select a Godot or Unity project root.')
+  const entries=await readdir(root,{withFileTypes:true})
+  const has=suffix=>entries.some(f=>f.isFile()&&f.name.toLowerCase().endsWith(suffix))
+  const markers=[
+    ['Godot',entries.some(f=>f.isFile()&&f.name==='project.godot')],
+    ['Unity',entries.some(f=>f.isDirectory()&&f.name==='Assets')&&
+      (await stat(join(root,'ProjectSettings/ProjectVersion.txt')).catch(()=>null))?.isFile()],
+    ['Unreal',has('.uproject')],
+    ['Blender',has('.blend')]
+  ]
+  const matches=markers.filter(([name,found])=>found&&(!args.engine||name.toLowerCase()===args.engine))
+  if(matches.length!==1)throw Error('Choose a matching project folder and specify --engine unity, godot, unreal or blender if ambiguous.')
+  const engine=matches[0][0]
+  return {root,engine,folder:engine==='Unity'?'Assets/BigBug':'BigBug'}
 }
 const project=await projectInfo(args.project)
+const nextStep={
+  Blender:'In Blender Object Mode, open the BigBug sidebar and click Import for this model.',
+  Unreal:'In Unreal Editor use Tools > BigBug: Import New Models to create Content/BigBug assets.',
+  Unity:'Use Tools > BigBug > Refresh Models in Unity.',
+  Godot:'Use Project > Tools > BigBug - Refresh Models in Godot.'
+}
 async function install({id}){
   const model=await asset(id)
   const {root,folder,engine}=project
@@ -84,12 +98,12 @@ async function install({id}){
     if(e.code!=='EEXIST')throw e
     if(!(await lstat(dest)).isFile()||hash(await readFile(dest))!==model.sha256)
       throw Error('Existing asset differs. No files overwritten.')
-    return {engine,path:folder+'/'+filename,status:'already present'}
+    return {engine,path:folder+'/'+filename,status:'already present',next:nextStep[engine]}
   }finally{await unlink(temp)}
-  return {engine,path:folder+'/'+filename,status:'Saved. Open or refresh the editor to complete import.'}
+  return {engine,path:folder+'/'+filename,status:'GLB staged',next:nextStep[engine]}
 }
 function create(){
-  const server=new McpServer({name:'bigbug-assets',version:'1.0.0'})
+  const server=new McpServer({name:'bigbug-assets',version:'1.1.0'})
   function tool(name,description,inputSchema,fn,write=false){
     server.registerTool(name,{description,inputSchema,annotations:{
       readOnlyHint:!write,destructiveHint:false,idempotentHint:true,openWorldHint:true
